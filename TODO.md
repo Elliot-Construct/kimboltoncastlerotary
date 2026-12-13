@@ -11,9 +11,9 @@
 - [ ] A03 Verify club's current official name, Rotary affiliation/district, club/trust distinction, charity number and register link.
 - [ ] A04 Confirm official meeting schedule, venues, access arrangements, visitor process, fees/commitment FAQs and approved contact channels.
 - [ ] A05 Obtain registrar and DNS access, identify actual apex/www forwarding and Cloudflare zone, inventory mail and unrelated DNS records; no changes yet.
-- [ ] A06 Inspect current Country Fayre live site and repository; inventory all Rotary-related URLs, content, images and inbound links.
+- [ ] A06 Inspect current Country Fayre live site and repository; inventory all Rotary-related URLs, content, images and inbound links. — Repo side done 2026-12-13: `countryfayre` cloned, `src/content/pages.json` has 26 pages incl. 5 Rotary slugs (`kimbolton-castle-rotary-club`, `ryla`, `end-plastic-soup`, `district-quiz-champions`, `causes-supported`); live site confirmed at `kimboltoncountryfayre.com`. Still outstanding: full content/image inventory and inbound-link check.
 - [ ] A07 Archive existing content and approved source assets; record dates, attribution, ownership and original URLs.
-- [ ] A08 Obtain personalised Rotary club logo, current Brand Center guidance and approved brand/photography assets.
+- [ ] A08 Obtain personalised Rotary club logo, current Brand Center guidance and approved brand/photography assets. — Logo obtained and committed 2026-12-13 (`public/brand/kimbolton-castle-rotary-logo.svg`, use permission granted; verified). Still outstanding: Brand Center guidance check and approved photography assets.
 - [ ] A09 Obtain approval for use of each migrated photograph/document, particularly youth/member imagery; establish media rights register.
 - [ ] A10 Verify charitable reports, accounts, impact figures, beneficiaries, project history and approved Fayre organiser wording.
 - [ ] A11 Confirm public vs members-only content, safeguarding process, data controller and retention/processor responsibilities.
@@ -104,11 +104,11 @@
 
 ## F — District, GB&I and International feeds (P0; start at A13, integrate C/D/E)
 
-- [ ] F01 Verify District 1070 affiliation and current official District site, publications, calendar and publisher contacts.
-- [ ] F02 Discover District RSS/Atom/API/ICS interfaces; test real responses, timestamps, IDs and event coverage.
-- [ ] F03 Discover and test Rotary GB&I news/magazine/public calendar RSS/API/ICS interfaces.
-- [ ] F04 Discover and test Rotary International official feed/API/public calendar endpoints, including the candidate /rss.xml; do not assume it works.
-- [ ] F05 Document a source registry: actual endpoint, owner, format, rights, rate limits, attribution, image rules, contact, scope, freshness and fallback.
+- [x] F01 Verify District 1070 affiliation and current official District site, publications, calendar and publisher contacts. — Verified 2026-12-13: East Midlands D1070, 70 clubs, DG Dawn Denton; site `rotary-ribi.org/districts/*`; magazine flipbooks live under `rotary1070news.org` (root parked). Evidence: docs/source-registry.md. Publisher contact still to be made (feeds into F06).
+- [x] F02 Discover District RSS/Atom/API/ICS interfaces; test real responses, timestamps, IDs and event coverage. — No RSS/Atom/ICS on district site; `calendar.php?DistrictNo=1070` embeds 268 events as an inline JS array (title/start/end/url, 2025-12-17 → 2027-08-21). Evidence: docs/source-registry.md. Adapter needs publisher permission (F06).
+- [x] F03 Discover and test Rotary GB&I news/magazine/public calendar RSS/API/ICS interfaces. — `rotarygbi.org/feed/` valid RSS (10 items, pubDates); `/news/` has no autodiscovery, `/rss.xml` 404; magazine has no feed. Evidence: docs/source-registry.md.
+- [x] F04 Discover and test Rotary International official feed/API/public calendar endpoints, including the candidate /rss.xml; do not assume it works. — `rotary.org/rss.xml` valid RSS, 50 items; homepage rate-limits (429) but feed path works. Evidence: docs/source-registry.md.
+- [x] F05 Document a source registry: actual endpoint, owner, format, rights, rate limits, attribution, image rules, contact, scope, freshness and fallback. — Created docs/source-registry.md (2026-12-13). Owner/contact and image-rights columns still to be filled after publisher contact (F06).
 - [ ] F06 Obtain/record permission for permitted excerpts and thumbnails; confirm no unauthorised scraping, republication or paywall bypass.
 - [ ] F07 Agree a manual-curation fallback and responsible editor for any source lacking authorised machine access; record specific exceptions.
 - [ ] F08 Define adapter interface and common normalised news/event schema, versioning and fixture data.
