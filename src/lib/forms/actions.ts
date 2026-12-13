@@ -18,6 +18,9 @@ import { sendEnquiryMail } from "@/lib/forms/mail";
  * 3. validates with zod,
  * 4. delivers via SMTP (Mailpit in dev),
  * 5. returns an accessible state object for useActionState.
+ *
+ * The action never throws: any delivery failure becomes a FormState error
+ * so the form always renders an outcome (W3 silent-failure #3/#24).
  */
 
 export interface FormState {
@@ -30,9 +33,18 @@ const RECIPIENT =
   process.env.FORM_RECIPIENT_EMAIL ?? "enquiries@kimboltoncastlerotaryclub.org";
 const SENDER = "website@kimboltoncastlerotaryclub.org";
 
+/**
+ * Client IP for rate limiting: trust the LAST X-Forwarded-For entry — the
+ * hop appended by our proxy — not the first, which any client can spoof
+ * (W3 security #6 / code-review M15).
+ */
 function clientIp(h: Headers): string {
   const forwarded = h.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
+  if (forwarded) {
+    const hops = forwarded.split(",");
+    const last = hops[hops.length - 1];
+    if (last && last.trim()) return last.trim();
+  }
   return h.get("x-real-ip") ?? "unknown";
 }
 
@@ -70,7 +82,7 @@ async function handleSubmit(
     };
   }
 
-  const data = parsed.data as Record<string, unknown>;
+  const data = parsed.data;
   const lines = Object.entries(data)
     .filter(([key, value]) => key !== "website" && value)
     .map(([key, value]) => `${key}: ${String(value)}`);
@@ -82,12 +94,21 @@ async function handleSubmit(
     `Submitted: ${new Date().toISOString()}`,
   ].join("\n");
 
-  const result = await sendEnquiryMail({
-    to: RECIPIENT,
-    from: SENDER,
-    subject: `[${FORM_TITLES[formKey]}] ${String(data.name ?? " enquiry")}`,
-    text,
-  });
+  let result;
+  try {
+    result = await sendEnquiryMail({
+      to: RECIPIENT,
+      from: SENDER,
+      subject: `[${FORM_TITLES[formKey]}] ${data.name}`,
+      text,
+    });
+  } catch (error) {
+    // Defence in depth: sendEnquiryMail returns MailResult, but a throw
+    // must still surface as a form error, never an unhandled action
+    // rejection (W3 silent-failure #24).
+    console.error("[forms] delivery threw:", error);
+    result = { ok: false, error: "delivery failed" };
+  }
 
   if (!result.ok) {
     console.error("[forms] delivery failed:", result.error);

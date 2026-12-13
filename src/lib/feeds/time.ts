@@ -34,7 +34,15 @@ function zoneOffsetMinutes(instant: Date, timeZone: string): number {
     second: "2-digit",
     hour12: false,
   }).formatToParts(instant);
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const get = (type: string): number => {
+    const value = Number(parts.find((p) => p.type === type)?.value);
+    if (Number.isNaN(value)) {
+      // Untrusted-input boundary: a missing part must not propagate NaN
+      // silently through Date.UTC (W3 TS review M9).
+      throw new Error(`Intl.DateTimeFormat missing ${type} for zone ${timeZone}`);
+    }
+    return value;
+  };
   const asUtc = Date.UTC(
     get("year"),
     get("month") - 1,
@@ -111,4 +119,13 @@ export function toIcsDate(isoUtc: string): string {
   }).formatToParts(new Date(isoUtc));
   const get = (type: string) => londonParts.find((p) => p.type === type)?.value ?? "01";
   return `${get("year")}${get("month")}${get("day")}`;
+}
+
+/**
+ * ICS date-only value for the day AFTER `isoUtc` in London — RFC 5545
+ * all-day DTEND is exclusive (W3 code-review m7).
+ */
+export function toIcsDateNextDay(isoUtc: string): string {
+  const next = new Date(new Date(isoUtc).getTime() + 24 * 60 * 60 * 1000);
+  return toIcsDate(next.toISOString());
 }

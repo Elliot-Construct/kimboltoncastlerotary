@@ -2,6 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 // connection() requires a Next request scope; the routes are unit-tested bare.
 vi.mock("next/server", () => ({ connection: async () => {} }));
+// Keep route tests DB-free: in-memory store + cache instead of Payload-backed.
+vi.mock("@/jobs/feed-sync", async () => {
+  const { InMemoryFeedStore } = await import("@/lib/feeds/store");
+  const { LastGoodCache } = await import("@/lib/feeds/cache");
+  let store: InstanceType<typeof InMemoryFeedStore> | undefined;
+  let cache: InstanceType<typeof LastGoodCache> | undefined;
+  return { getFeedStore: () => (store ??= new InMemoryFeedStore()), getFeedCache: () => (cache ??= new LastGoodCache()) };
+});
 
 import { GET as rssGet } from "../../app/rss.xml/route";
 import { GET as icsGet, escapeIcsText, foldIcsLine } from "../../app/feeds/events.ics/route";
@@ -70,7 +78,7 @@ describe("/feeds/events.ics", () => {
     expect(response.headers.get("content-type")).toBe("text/calendar; charset=utf-8");
     const body = await response.text();
     expect(body).toContain("BEGIN:VCALENDAR");
-    expect(body).toContain("UID:page.php?PgID=965115&DistrictNo=1070@kimboltoncastlerotary.org.uk");
+    expect(body).toContain("UID:page.php?PgID=965115&DistrictNo=1070@kimboltoncastlerotaryclub.org");
     expect(body).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
     expect(body).toContain("SEQUENCE:1");
     expect(body).toContain("DTSTART:20260102T170000Z");

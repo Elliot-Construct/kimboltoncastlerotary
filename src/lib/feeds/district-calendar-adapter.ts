@@ -1,6 +1,6 @@
 import { FeedParseError } from "./errors";
 import type { FeedEntry, FeedSource } from "./schema";
-import { makeEvent, type FeedAdapter } from "./adapter";
+import { makeEvent, type FeedAdapter, type FetchStats } from "./adapter";
 import { fetchFeed, type FeedHttpRequestOptions } from "./http";
 
 /**
@@ -135,7 +135,11 @@ interface RawCalendarEvent {
 }
 
 /** Parse the district calendar HTML into normalised FeedEvents. */
-export function parseDistrictCalendar(html: string, source: FeedSource): FeedEntry[] {
+export function parseDistrictCalendar(
+  html: string,
+  source: FeedSource,
+  counts?: { fetched: number; dropped: number },
+): FeedEntry[] {
   const arrayText = extractEventsArray(html);
   let parsed: unknown;
   try {
@@ -152,21 +156,38 @@ export function parseDistrictCalendar(html: string, source: FeedSource): FeedEnt
     throw new FeedParseError("District calendar: events array is not an array", source);
   }
   const entries: FeedEntry[] = [];
+  let dropped = 0;
+  if (counts) counts.fetched = parsed.length;
   for (const raw of parsed as RawCalendarEvent[]) {
     // Background overlays (rendering: 'background', no title) are not events.
-    if (!raw || typeof raw.title !== "string" || !raw.title || !raw.start) continue;
+    if (!raw || typeof raw.title !== "string" || !raw.title || !raw.start) {
+      dropped += 1;
+      continue;
+    }
     const url = raw.url
       ? new URL(raw.url, DISTRICT_BASE_URL).toString()
       : DISTRICT_CALENDAR_URL;
-    const entry = makeEvent({
-      source,
-      title: raw.title,
-      start: raw.start,
-      ...(raw.end ? { end: raw.end } : {}),
-      url,
-      externalId: raw.url ?? `${raw.title}|${raw.start}`,
-    });
+    const entry = makeEvent(
+      {
+        source,
+        title: raw.title,
+        start: raw.start,
+        ...(raw.end ? { end: raw.end } : {}),
+        url,
+        externalId: raw.url ?? `${raw.title}|${raw.start}`,
+      },
+      (reason) => {
+        dropped += 1;
+        console.warn(`[feeds:${source}] dropped event — ${reason}`);
+      },
+    );
     if (entry) entries.push(entry);
+  }
+  if (counts) counts.dropped = dropped;
+  if (dropped > 0) {
+    console.warn(
+      `[feeds:${source}] district calendar dropped ${dropped} of ${parsed.length} raw events`,
+    );
   }
   return entries;
 }
@@ -180,13 +201,19 @@ export function createDistrictCalendarAdapter(
 ): FeedAdapter {
   const source: FeedSource = "district-1070-calendar";
   const url = options.url ?? DISTRICT_CALENDAR_URL;
+  let stats: FetchStats = { fetched: 0, dropped: 0 };
   return {
     source,
     kind: "events",
+    stats: () => stats,
     async fetch(): Promise<FeedEntry[]> {
       const response = await fetchFeed(url, source, options);
-      if (response.notModified) return [];
-      return parseDistrictCalendar(response.body, source);
+      if (response.notModified) {
+        stats = { fetched: 0, dropped: 0 };
+        return [];
+      }
+      const entries = parseDistrictCalendar(response.body, source, stats);
+      return entries;
     },
   };
 }

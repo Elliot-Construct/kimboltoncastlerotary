@@ -5,13 +5,13 @@ import type { Payload } from "payload";
 
 type AppConfig = typeof import("./payload.config").default;
 
-const revalidateTagMock = vi.hoisted(() => vi.fn());
-vi.mock("next/cache", () => ({ revalidateTag: revalidateTagMock }));
+const revalidatePathMock = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 
-import { SITE_REVALIDATE_TAG } from "./hooks/revalidate";
+import { revalidateSite } from "./hooks/revalidate";
 
 const DATABASE_URL =
-  process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:15432/kcr_dev";
+  process.env.DATABASE_URL ?? "postgres://postgres:kcrc_dev_pw@10.250.0.3:5432/kcr_dev";
 
 /** True only when Postgres is reachable AND accepts the credentials. */
 async function dbReady(): Promise<boolean> {
@@ -64,7 +64,7 @@ suite("news publish workflow", () => {
   });
 
   it("creates a draft without revalidating, then publishes and revalidates", async () => {
-    revalidateTagMock.mockClear();
+    revalidatePathMock.mockClear();
 
     const created = await payload.create({
       collection: "news",
@@ -79,7 +79,7 @@ suite("news publish workflow", () => {
     });
 
     expect(created.status).toBe("draft");
-    expect(revalidateTagMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
 
     const published = await payload.update({
       collection: "news",
@@ -89,9 +89,16 @@ suite("news publish workflow", () => {
     });
 
     expect(published.status).toBe("published");
-    expect(revalidateTagMock).toHaveBeenCalledWith(SITE_REVALIDATE_TAG, "max");
+    // W3 blocker 2: publishing must invalidate the public route tree.
+    expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
 
     await payload.delete({ collection: "news", id: created.id });
+  });
+
+  it("revalidateSite purges the public route tree", () => {
+    revalidatePathMock.mockClear();
+    revalidateSite();
+    expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
   });
 });
 

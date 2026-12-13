@@ -60,6 +60,15 @@ export class InMemoryFeedStore implements FeedStore {
     return this.entries.get(identityKey);
   }
 
+  /**
+   * Restore a stored entry verbatim (no upsert semantics). Used by the
+   * Payload-backed store to rehydrate the read-through cache on cold start.
+   */
+  restore(stored: StoredEntry): void {
+    const identityKey = identityKeyOf(stored.entry, stored.contentHash);
+    this.entries.set(identityKey, stored);
+  }
+
   async listAll(): Promise<StoredEntry[]> {
     return [...this.entries.values()];
   }

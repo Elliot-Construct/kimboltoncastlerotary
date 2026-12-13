@@ -1,5 +1,5 @@
 import type { FeedAdapter } from "./adapter";
-import { LastGoodCache } from "./cache";
+import { LastGoodCache, STALE_MS } from "./cache";
 import type { FeedStore } from "./store";
 import { safeUpsert } from "./store";
 import { isRetriableFeedError } from "./errors";
@@ -93,6 +93,26 @@ export async function syncAdapter(
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const entries = await adapter.fetch();
+      const stats = adapter.stats?.();
+      // A 200 whose every item was dropped by the adapter is a broken feed,
+      // not "not-modified" (W3 silent-failure #4): do not record success.
+      if (entries.length === 0 && stats && stats.fetched > 0 && stats.dropped > 0) {
+        const state = cache.recordFailure(source, now());
+        const message = `Feed returned ${stats.fetched} items, all ${stats.dropped} dropped in parsing`;
+        console.warn(`[feeds] ${source}: ${message}`);
+        const alertRaised =
+          state.consecutiveFailures >= ALERT_FAILURE_THRESHOLD ||
+          (state.lastSuccessAt !== null &&
+            now().getTime() - Date.parse(state.lastSuccessAt) >= STALE_MS);
+        if (alertRaised) {
+          alert(`Feed sync degraded for ${source}`, {
+            consecutiveFailures: state.consecutiveFailures,
+            lastSuccessAt: state.lastSuccessAt,
+            lastError: message,
+          });
+        }
+        return { source, status: "failed", attempts: attempt, error: message, alertRaised };
+      }
       let inserted = 0;
       let updated = 0;
       let unchanged = 0;
@@ -120,7 +140,7 @@ export async function syncAdapter(
         const alertRaised =
           state.consecutiveFailures >= ALERT_FAILURE_THRESHOLD ||
           (state.lastSuccessAt !== null &&
-            now().getTime() - Date.parse(state.lastSuccessAt) >= 24 * 60 * 60 * 1000);
+            now().getTime() - Date.parse(state.lastSuccessAt) >= STALE_MS);
         if (alertRaised) {
           alert(`Feed sync degraded for ${source}`, {
             consecutiveFailures: state.consecutiveFailures,

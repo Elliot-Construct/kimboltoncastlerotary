@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { FeedParseError } from "./errors";
+
 /**
  * Common normalised schema for all feed sources (ADR-0004).
  * Imported items are untrusted: every field is bounded, URLs are
@@ -89,5 +91,17 @@ export const storedEntrySchema = z.object({
 export type StoredEntry = z.infer<typeof storedEntrySchema>;
 
 export function parseFeedEntry(value: unknown): FeedEntry {
-  return feedItemSchema.or(feedEventSchema).parse(value);
+  try {
+    return feedItemSchema.or(feedEventSchema).parse(value);
+  } catch (error) {
+    // Keep the typed-error contract: callers catch FeedError, never raw
+    // ZodError (W3 TS review H4).
+    throw new FeedParseError(
+      `Feed entry failed schema validation: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+      undefined,
+      error,
+    );
+  }
 }

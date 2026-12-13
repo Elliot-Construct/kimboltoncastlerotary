@@ -14,7 +14,7 @@ describe("fetchFeed caps and conditional GET", () => {
         }),
       )) as typeof fetch;
     try {
-      await expect(fetchFeed("https://example.org/feed", "s", { maxBytes: 50 })).rejects.toThrow(
+      await expect(fetchFeed("https://www.rotary.org/feed", "s", { maxBytes: 50 })).rejects.toThrow(
         FeedSizeLimitError,
       );
     } finally {
@@ -27,7 +27,7 @@ describe("fetchFeed caps and conditional GET", () => {
     globalThis.fetch = (() =>
       Promise.resolve(new Response("x".repeat(200), { status: 200 })) ) as typeof fetch;
     try {
-      await expect(fetchFeed("https://example.org/feed", "s", { maxBytes: 100 })).rejects.toThrow(
+      await expect(fetchFeed("https://www.rotary.org/feed", "s", { maxBytes: 100 })).rejects.toThrow(
         FeedSizeLimitError,
       );
     } finally {
@@ -39,7 +39,7 @@ describe("fetchFeed caps and conditional GET", () => {
     const original = globalThis.fetch;
     globalThis.fetch = (() => Promise.resolve(new Response("nope", { status: 503 }))) as typeof fetch;
     try {
-      await expect(fetchFeed("https://example.org/feed", "s")).rejects.toMatchObject({
+      await expect(fetchFeed("https://www.rotary.org/feed", "s")).rejects.toMatchObject({
         code: "FEED_FETCH_ERROR",
         status: 503,
       });
@@ -60,7 +60,7 @@ describe("fetchFeed caps and conditional GET", () => {
       })) as typeof fetch;
     try {
       await expect(
-        fetchFeed("https://example.org/feed", "s", { timeoutMs: 10 }),
+        fetchFeed("https://www.rotary.org/feed", "s", { timeoutMs: 10 }),
       ).rejects.toThrow(FeedTimeoutError);
     } finally {
       globalThis.fetch = original;
@@ -75,7 +75,7 @@ describe("fetchFeed caps and conditional GET", () => {
       return Promise.resolve(new Response(null, { status: 304 }));
     }) as typeof fetch;
     try {
-      const result = await fetchFeed("https://example.org/feed", "s", {
+      const result = await fetchFeed("https://www.rotary.org/feed", "s", {
         conditional: { etag: '"abc"', lastModified: "Tue, 09 Dec 2026 08:00:00 GMT" },
       });
       expect(result.notModified).toBe(true);
@@ -96,7 +96,7 @@ describe("fetchFeed caps and conditional GET", () => {
         }),
       )) as typeof fetch;
     try {
-      const result = await fetchFeed("https://example.org/feed", "s");
+      const result = await fetchFeed("https://www.rotary.org/feed", "s");
       expect(result.etag).toBe('"e1"');
       expect(result.lastModified).toBe("Wed, 10 Dec 2026 08:00:00 GMT");
       expect(result.notModified).toBe(false);

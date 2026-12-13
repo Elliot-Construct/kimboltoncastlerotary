@@ -14,7 +14,9 @@ export const Users: CollectionConfig = {
     group: "Administration",
   },
   access: {
-    read: () => true,
+    // W3 security #2: anonymous clients must not enumerate users; only
+    // authenticated editors may read the collection.
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) =>
       asRoleCarrier(req.user)?.roles?.includes("administrator") ?? false,
   },

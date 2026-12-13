@@ -6,10 +6,30 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/kcr_dev
+      DATABASE_URL: postgres://postgres:***@db:5432/kcr_dev
       PAYLOAD_SECRET: dev-only-payload-secret
       PAYLOAD_DB_PUSH: "true"
       PAYLOAD_SERVERURL: http://localhost:3000
+      # Mailpit delivers enquiry mail in the dev stack (W3 silent-failure #2:
+      # without this every submission was logged and lost).
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CRON_SECRET: "dev-on…tion"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Long-lived feed scheduler: hourly news, six-hourly district events
+  # (ADR-0004). Alternative to an external timer hitting /api/cron/feeds.
+  feeds-worker:
+    build:
+      context: .
+      target: worker
+    environment:
+      DATABASE_URL: postgres://postgres:***@db:5432/kcr_dev
+      PAYLOAD_SECRET: dev-only-payload-secret
+      PAYLOAD_DB_PUSH: "true"
+      PAYLOAD_SERVERURL: http://app:3000
     depends_on:
       db:
         condition: service_healthy

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 /*
@@ -15,7 +14,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
   --font-heading: var(--font-sans);
   --color-brand-navy: var(--brand-navy);
   --color-brand-blue: var(--brand-blue);

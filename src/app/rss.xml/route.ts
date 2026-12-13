@@ -1,7 +1,10 @@
 import { connection } from "next/server";
 
 import { getFeedCache, getFeedStore } from "@/jobs/feed-sync";
+import { worstLabel } from "@/lib/feeds/cache";
+import { FEED_SOURCES } from "@/lib/feeds/schema";
 import { formatLondon, toRfc822 } from "@/lib/feeds/time";
+import { SITE_URL, siteUrl } from "@/lib/site";
 
 /**
  * /rss.xml — local mirror feed (ADR-0004).
@@ -24,7 +27,7 @@ function stableGuid(identityKey: string): string {
   return `kimboltoncastlerotary:${identityKey}`;
 }
 
-export async function GET() {
+export async function GET(): Promise<Response> {
   await connection(); // per-request rendering; store contents change with ingestion
   const store = getFeedStore();
   const cache = getFeedCache();
@@ -66,16 +69,18 @@ export async function GET() {
     })
     .join("\n");
 
-  const freshness = cache.label("rotary-international", now);
+  // Worst-of across all sources: one healthy feed must not mask a dead one
+  // (W3 code-review M3 / silent-failure #7).
+  const freshness = worstLabel(cache, FEED_SOURCES, now);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Kimbolton Castle Rotary Club — news and events</title>
-    <link>https://kimboltoncastlerotary.org.uk</link>
+    <link>${SITE_URL}</link>
     <description>Aggregated Rotary news and District 1070 events, ingested per ADR-0004.</description>
     <language>en-GB</language>
     <lastBuildDate>${toRfc822(now.toISOString())}</lastBuildDate>
-    <atom:link rel="self" href="https://kimboltoncastlerotary.org.uk/rss.xml" type="application/rss+xml"/>
+    <atom:link rel="self" href="${siteUrl("/rss.xml")}" type="application/rss+xml"/>
 ${items}
   </channel>
 </rss>

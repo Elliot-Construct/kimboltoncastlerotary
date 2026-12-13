@@ -25,11 +25,20 @@ export function parseTimestampToUtc(value: string): string {
  * normalised FeedItem/FeedEvent values. Adapters never touch the store.
  */
 
+export interface FetchStats {
+  /** Raw items seen in the last fetch. */
+  fetched: number;
+  /** Items dropped by the adapter (missing title/link, unparseable, etc.). */
+  dropped: number;
+}
+
 export interface FeedAdapter {
   readonly source: FeedSource;
   readonly kind: "news" | "events";
   /** Fetch + parse; throws typed FeedError subclasses on failure. */
   fetch(): Promise<FeedEntry[]>;
+  /** Drop/fetch counters for the last fetch; workers log and classify on these. */
+  stats?(): FetchStats;
 }
 
 /** sha256 of the canonical JSON of an entry — the idempotency change-detector. */
@@ -56,16 +65,21 @@ export function identityKeyOf(entry: FeedEntry, contentHash: string): string {
 /**
  * Build a news FeedItem from raw RSS-ish fields, normalising the timestamp
  * to UTC. Returns undefined when required fields are missing/unparseable so
- * one bad item never sinks a whole feed.
+ * one bad item never sinks a whole feed; `onDrop` receives the reason so
+ * callers can log/count drops instead of swallowing them silently
+ * (W3 silent-failure #4).
  */
-export function makeNewsItem(input: {
-  source: FeedSource;
-  title: string;
-  url: string;
-  publishedAt: string;
-  summary?: string;
-  externalId?: string;
-}): FeedItem | undefined {
+export function makeNewsItem(
+  input: {
+    source: FeedSource;
+    title: string;
+    url: string;
+    publishedAt: string;
+    summary?: string;
+    externalId?: string;
+  },
+  onDrop?: (reason: string) => void,
+): FeedItem | undefined {
   try {
     return {
       kind: "news",
@@ -76,21 +90,29 @@ export function makeNewsItem(input: {
       ...(input.summary ? { summary: input.summary } : {}),
       ...(input.externalId ? { externalId: input.externalId } : {}),
     };
-  } catch {
+  } catch (error) {
+    onDrop?.(
+      `news item "${input.title.slice(0, 80)}": ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
     return undefined;
   }
 }
 
 /** Build an event FeedEvent from raw district-calendar fields. */
-export function makeEvent(input: {
-  source: FeedSource;
-  title: string;
-  start: string;
-  end?: string;
-  url?: string;
-  externalId?: string;
-  location?: string;
-}): FeedEvent | undefined {
+export function makeEvent(
+  input: {
+    source: FeedSource;
+    title: string;
+    start: string;
+    end?: string;
+    url?: string;
+    externalId?: string;
+    location?: string;
+  },
+  onDrop?: (reason: string) => void,
+): FeedEvent | undefined {
   try {
     const startAt = parseTimestampToUtc(input.start);
     const event: FeedEvent = {
@@ -108,7 +130,12 @@ export function makeEvent(input: {
       ...(input.location ? { location: input.location } : {}),
     };
     return event;
-  } catch {
+  } catch (error) {
+    onDrop?.(
+      `event "${input.title.slice(0, 80)}": ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
     return undefined;
   }
 }

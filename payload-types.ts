@@ -347,6 +347,19 @@ export interface Event {
    * External registration/booking link, if any.
    */
   bookingUrl?: string | null;
+  /**
+   * Feed source id for imported events; empty for club-authored.
+   */
+  feedSource?: string | null;
+  /**
+   * Stable id from the source.
+   */
+  externalId?: string | null;
+  allDay?: boolean | null;
+  contentHash?: string | null;
+  revision?: number | null;
+  firstSeenAt?: string | null;
+  lastSeenAt?: string | null;
   status: 'draft' | 'review' | 'published';
   publishedAt?: string | null;
   /**
@@ -499,6 +512,10 @@ export interface ImportedItem {
   id: number;
   source: number | Source;
   /**
+   * Feed source id (schema.ts FEED_SOURCES); upsert key with externalId.
+   */
+  feedSource: string;
+  /**
    * Stable id from the source; upsert key with source.
    */
   externalId: string;
@@ -528,6 +545,10 @@ export interface ImportedItem {
    * iCalendar UID.
    */
   uid?: string | null;
+  contentHash?: string | null;
+  revision?: number | null;
+  firstSeenAt?: string | null;
+  lastSeenAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -803,6 +824,13 @@ export interface EventsSelect<T extends boolean = true> {
   cancellationNote?: T;
   organiser?: T;
   bookingUrl?: T;
+  feedSource?: T;
+  externalId?: T;
+  allDay?: T;
+  contentHash?: T;
+  revision?: T;
+  firstSeenAt?: T;
+  lastSeenAt?: T;
   status?: T;
   publishedAt?: T;
   seo?:
@@ -914,6 +942,7 @@ export interface SourcesSelect<T extends boolean = true> {
  */
 export interface ImportedItemsSelect<T extends boolean = true> {
   source?: T;
+  feedSource?: T;
   externalId?: T;
   canonicalUrl?: T;
   title?: T;
@@ -929,6 +958,10 @@ export interface ImportedItemsSelect<T extends boolean = true> {
   moderationState?: T;
   isEvent?: T;
   uid?: T;
+  contentHash?: T;
+  revision?: T;
+  firstSeenAt?: T;
+  lastSeenAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -21,13 +21,28 @@ const PREDEFINED_ENTITIES: Record<string, string> = {
 export function decodeXmlEntities(input: string): string {
   return input.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (match, entity: string) => {
     if (entity.startsWith("#x") || entity.startsWith("#X")) {
-      return String.fromCodePoint(parseInt(entity.slice(2), 16));
+      return codePointOrDefault(entity.slice(2), 16, match);
     }
     if (entity.startsWith("#")) {
-      return String.fromCodePoint(parseInt(entity.slice(1), 10));
+      return codePointOrDefault(entity.slice(1), 10, match);
     }
     return PREDEFINED_ENTITIES[entity] ?? match;
   });
+}
+
+/**
+ * String.fromCodePoint throws RangeError for out-of-range or lone-surrogate
+ * code points (e.g. `&#x110000;`, `&#xD800;`). Fall back to the raw match
+ * instead of sinking the whole feed parse (W3 code-review M10).
+ */
+function codePointOrDefault(digits: string, radix: number, fallback: string): string {
+  const code = parseInt(digits, radix);
+  if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return fallback;
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return fallback;
+  }
 }
 
 /**

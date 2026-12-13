@@ -88,6 +88,19 @@ export const Events: CollectionConfig = {
       type: "text",
       admin: { description: "External registration/booking link, if any." },
     },
+    // Ingestion metadata (W3 blocker 3: durable feed store). Imported
+    // district events upsert by feedSource+externalId.
+    {
+      name: "feedSource",
+      type: "text",
+      admin: { description: "Feed source id for imported events; empty for club-authored." },
+    },
+    { name: "externalId", type: "text", admin: { description: "Stable id from the source." } },
+    { name: "allDay", type: "checkbox", defaultValue: false },
+    { name: "contentHash", type: "text", admin: { readOnly: true } },
+    { name: "revision", type: "number", defaultValue: 0, admin: { readOnly: true } },
+    { name: "firstSeenAt", type: "date", admin: { readOnly: true } },
+    { name: "lastSeenAt", type: "date", admin: { readOnly: true } },
     statusField,
     publishedAtField,
     seoField,

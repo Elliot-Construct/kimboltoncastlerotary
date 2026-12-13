@@ -64,3 +64,27 @@ export class LastGoodCache {
     return freshnessOf(this.getState(source), now);
   }
 }
+
+const LABEL_RANK: Record<FreshnessLabel, number> = {
+  fresh: 0,
+  aging: 1,
+  stale: 2,
+  failed: 3,
+};
+
+/**
+ * Worst freshness label across sources (W3 code-review M3): a healthy
+ * source must not mask a dead one on an aggregated feed.
+ */
+export function worstLabel(
+  cache: LastGoodCache,
+  sources: readonly string[],
+  now: Date = new Date(),
+): FreshnessLabel {
+  let worst: FreshnessLabel = "fresh";
+  for (const source of sources) {
+    const label = cache.label(source, now);
+    if (LABEL_RANK[label] > LABEL_RANK[worst]) worst = label;
+  }
+  return worst;
+}

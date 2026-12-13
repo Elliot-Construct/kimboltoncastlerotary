@@ -17,6 +17,12 @@ export const ImportedItems: CollectionConfig = {
   fields: [
     { name: "source", type: "relationship", relationTo: "sources", required: true },
     {
+      name: "feedSource",
+      type: "text",
+      required: true,
+      admin: { description: "Feed source id (schema.ts FEED_SOURCES); upsert key with externalId." },
+    },
+    {
       name: "externalId",
       type: "text",
       required: true,
@@ -64,5 +70,12 @@ export const ImportedItems: CollectionConfig = {
       type: "text",
       admin: { condition: (data) => Boolean(data?.isEvent), description: "iCalendar UID." },
     },
+    // Ingestion metadata (W3 blocker 3: durable feed store). The
+    // PayloadFeedStore upserts by feedSource+externalId and keeps these in
+    // sync so a restart can rehydrate the read-through cache.
+    { name: "contentHash", type: "text", admin: { readOnly: true } },
+    { name: "revision", type: "number", defaultValue: 0, admin: { readOnly: true } },
+    { name: "firstSeenAt", type: "date", admin: { readOnly: true } },
+    { name: "lastSeenAt", type: "date", admin: { readOnly: true } },
   ],
 };

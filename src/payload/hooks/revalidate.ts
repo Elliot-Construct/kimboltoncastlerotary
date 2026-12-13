@@ -1,16 +1,17 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from "payload";
 
 /**
  * Cache invalidation scoped to this site only (PLAN §7: "Scope cache
- * invalidation to this site"). Public pages tag their cached renders with
- * SITE_REVALIDATE_TAG; any publish/unpublish/delete of published content
- * purges that tag.
+ * invalidation to this site").
+ *
+ * W3 blocker 2: the old hook purged SITE_REVALIDATE_TAG, but no public
+ * render ever carried that tag, so publishing never invalidated anything.
+ * The hook now revalidates the public route tree by path, which Next
+ * purges from the router cache synchronously on publish/unpublish/delete.
  */
-export const SITE_REVALIDATE_TAG = "kcrc-site";
-
 export function revalidateSite(): void {
-  revalidateTag(SITE_REVALIDATE_TAG, "max");
+  revalidatePath("/", "layout");
 }
 
 /**

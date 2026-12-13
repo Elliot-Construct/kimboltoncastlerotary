@@ -22,8 +22,20 @@ export type Role = (typeof ROLES)[number];
 
 type RoleCarrier = { roles?: Role[] } | null | undefined;
 
+/**
+ * Runtime guard for req.user (W3 TS review H3): every access control in
+ * the app trusts this, so a non-object or malformed roles array must not
+ * pass through as a RoleCarrier unchecked.
+ */
 export function asRoleCarrier(user: unknown): RoleCarrier {
-  return user as RoleCarrier;
+  if (typeof user !== "object" || user === null) return null;
+  const candidate = user as { roles?: unknown };
+  if (!("roles" in candidate)) return null;
+  if (!Array.isArray(candidate.roles)) return null;
+  const roles = candidate.roles.filter(
+    (role): role is Role => typeof role === "string" && (ROLES as readonly string[]).includes(role),
+  );
+  return { roles };
 }
 
 export function hasRole(user: RoleCarrier, ...roles: Role[]): boolean {
