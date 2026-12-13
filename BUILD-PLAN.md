@@ -37,6 +37,8 @@ Run all gates, commit per wave (conventional commits), push, update TODO.md with
 ## Conventions (ECC coding-standards + git-workflow)
 Conventional commits; trunk-based short-lived branches per wave merged to main after gate; no secrets in repo (.env.example only); immutability defaults; zod at every boundary; typed errors per error-handling skill; no silent catches.
 
+**Worktrees (W2+):** each parallel minion gets its own `git worktree add ../kcrc-w2-<name> -b w2/<name>` off main — never a shared working tree (shared index = integration bugs). `node_modules` is a PowerShell junction to the main checkout's node_modules where package.json/lock are identical (verified per worktree before junctioning). Each minion commits on its branch, runs its gates in its own worktree, and merges to main sequentially in wave order after gates pass (fast-forward check `git merge-base --is-ancestor` before each merge). W1 is solo, so it works the single tree on main. Docker: only one compose stack at a time; W2-cms uses `-p kcrc-cms` and host pg port 5434 to avoid clashing with W1's 5433.
+
 ## Acceptance (definition of done for this build)
 - [ ] `npm run build`, `lint`, `test`, E2E all green on a clean clone + `docker compose up`.
 - [ ] All P0 public routes render with seeded content; news hub shows all four levels; calendar shows district events.
