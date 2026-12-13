@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/kcr_dev
+      PAYLOAD_SECRET: dev-only-payload-secret
+      PAYLOAD_DB_PUSH: "true"
+      PAYLOAD_SERVERURL: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "15432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "***"
+      POSTGRES_DB: kcr_dev
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  pgdata:
+
+networks:
+  default:
+    name: kimboltoncastlerotary_default
+    ipam:
+      config:
+        - subnet: 10.250.0.0/24
