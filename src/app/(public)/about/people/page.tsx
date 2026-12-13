@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHeader } from "@/components/sections/page-header";
+import { PEOPLE } from "@/lib/content/data";
+
+export const metadata: Metadata = {
+  title: "Our People",
+  description:
+    "Approved officers and member profiles of Kimbolton Castle Rotary Club.",
+};
+
+export default function PeoplePage() {
+  return (
+    <>
+      <PageHeader
+        title="Our people"
+        lede="The officers and members who keep the club working. Profiles are published only with consent."
+      />
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        <ul className="divide-y divide-border">
+          {PEOPLE.map((person) => (
+            <li key={person.role} className="py-4">
+              <p className="font-medium text-deep-navy">{person.name}</p>
+              <p className="text-sm text-charcoal">
+                {person.role}
+                {person.term ? ` · ${person.term}` : ""}
+              </p>
+              {person.bio ? (
+                <p className="mt-1 text-sm text-charcoal">{person.bio}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-sm text-muted-foreground">
+          Officer names and member profiles are confirmed by the committee
+          before publication;          consented member stories appear in{" "}
+          <Link href="/news" className="text-brand-blue hover:underline">
+            News &amp; Stories
+          </Link>
+          .
+        </p>
+      </div>
+    </>
+  );
+}

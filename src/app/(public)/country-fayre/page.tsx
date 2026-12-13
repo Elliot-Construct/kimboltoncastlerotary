@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/sections/page-header";
+import { EXTERNAL_LINKS } from "@/lib/content/site";
+
+export const metadata: Metadata = {
+  title: "Country Fayre",
+  description:
+    "The Country Fayre & Classic Car Show in the grounds of Kimbolton Castle, organised by the club&apos;s Charitable Trust with Bedford Castle Rotary Club.",
+};
+
+export default function CountryFayrePage() {
+  return (
+    <>
+      <PageHeader
+        title="The Country Fayre"
+        lede="Eastern England&apos;s biggest classic car meeting and country fayre, held in the grounds of Kimbolton Castle."
+      />
+      <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
+        <section aria-labelledby="purpose-heading">
+          <h2 id="purpose-heading" className="font-heading text-2xl font-bold text-deep-navy">
+            What it is
+          </h2>
+          <p className="mt-3 text-charcoal">
+            The annual Country Fayre &amp; Classic Car Show fills the castle
+            grounds with stalls, entertainment, children&apos;s attractions and
+            hundreds of classic cars. It is our biggest fundraising day of
+            the year, and net proceeds go to local young people&apos;s causes and
+            the trust&apos;s projects.
+          </p>
+        </section>
+        <section aria-labelledby="organiser-heading">
+          <h2 id="organiser-heading" className="font-heading text-2xl font-bold text-deep-navy">
+            Who organises it
+          </h2>
+          <p className="mt-3 text-charcoal">
+            The Fayre is organised by the Kimbolton Castle Rotary Club
+            Charitable Trust (registered charity no. 1202957), supported by
+            Bedford Castle Rotary Club. Sporting Bears Motor Club provides
+            the classic car element. Visitor information, tickets and booking
+            live on the official Fayre site — we don&apos;t duplicate them here.
+          </p>
+        </section>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <a href={EXTERNAL_LINKS.countryFayre} rel="noopener noreferrer" target="_blank">
+              Official Country Fayre site ↗
+            </a>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href="/charitable-trust">About the Charitable Trust</a>
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}
