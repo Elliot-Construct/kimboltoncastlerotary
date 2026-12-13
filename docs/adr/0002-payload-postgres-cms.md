@@ -1,6 +1,6 @@
 # ADR-0002: Payload 3 + PostgreSQL as the CMS
 
-**Date**: 2026-12-13 · **Status**: accepted, spike-verified in W1 · **Deciders**: Alfred
+**Date**: 2026-12-13 · **Status**: accepted, spike-verified in W1 — C02 PASS 2026-12-13, Payload 3.96.0 + postgres:16-alpine on Next 16.5.1, /admin login renders (docs/spike-c02.md) · **Deciders**: Alfred
 
 ## Context
 PLAN.md §5/§7 names Payload CMS + PostgreSQL as candidate, subject to a compatibility spike (C02), with an approved alternative allowed if disproportionate. Payload 3.96 peers on graphql ^16.8.1; host Docker is available for a local Postgres 16.
