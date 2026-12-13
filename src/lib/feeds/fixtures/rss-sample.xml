@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Rotary International — sample</title>
+    <link>https://www.rotary.org</link>
+    <item>
+      <title><![CDATA[Club hands on project in Malawi]]></title>
+      <link>https://www.rotary.org/en/news/club-hands-project-malawi</link>
+      <description>Rotarians completed a clean-water installation &amp; training.</description>
+      <pubDate>Tue, 09 Dec 2026 08:00:00 GMT</pubDate>
+      <guid>https://www.rotary.org/en/news/club-hands-project-malawi</guid>
+    </item>
+    <item>
+      <title>Second &lt;special&gt; item</title>
+      <link>https://www.rotary.org/en/news/second</link>
+      <pubDate>Mon, 08 Dec 2026 10:30:00 GMT</pubDate>
+      <guid>guid-2</guid>
+      <category>Foundation</category>
+    </item>
+  </channel>
+</rss>
