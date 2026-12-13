@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Kimbolton Castle Rotary — design tokens (PLAN.md §3, source-registry.md assets).
+ * Light mode only at launch. Brand colours come from the official club logo:
+ * navy #2F4481, blue #25488C, gold #F8A50A. Neutrals per PLAN §3:
+ * charcoal #54565A, ivory #F7F5EF, deep navy #102A52.
+ * Spacing: Tailwind v4 base unit is 4px (--spacing: 0.25rem), so the
+ * 4/8px scale is spacing-1/spacing-2 and multiples thereof.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-gold: var(--brand-gold);
+  --color-charcoal: var(--charcoal);
+  --color-ivory: var(--ivory);
+  --color-deep-navy: var(--deep-navy);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Brand (from official club logo — wins over PLAN §3 candidates) */
+  --brand-navy: #2f4481;
+  --brand-blue: #25488c;
+  --brand-gold: #f8a50a;
+  /* Neutrals (PLAN §3) */
+  --charcoal: #54565a;
+  --ivory: #f7f5ef;
+  --deep-navy: #102a52;
+
+  /* Semantic tokens mapped onto shadcn/ui variables */
+  --background: var(--ivory);
+  --foreground: var(--deep-navy);
+  --card: #ffffff;
+  --card-foreground: var(--deep-navy);
+  --popover: #ffffff;
+  --popover-foreground: var(--deep-navy);
+  --primary: var(--brand-navy);
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf5;
+  --secondary-foreground: var(--brand-navy);
+  --muted: #efede6;
+  --muted-foreground: var(--charcoal);
+  --accent: var(--brand-gold);
+  --accent-foreground: var(--deep-navy);
+  --destructive: #b3261e;
+  --border: #d9d6cc;
+  --input: #d9d6cc;
+  --ring: var(--brand-blue);
+  --chart-1: var(--brand-navy);
+  --chart-2: var(--brand-blue);
+  --chart-3: var(--brand-gold);
+  --chart-4: var(--charcoal);
+  --chart-5: var(--deep-navy);
+  --radius: 0.625rem;
+  --sidebar: var(--ivory);
+  --sidebar-foreground: var(--deep-navy);
+  --sidebar-primary: var(--brand-navy);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8ecf5;
+  --sidebar-accent-foreground: var(--brand-navy);
+  --sidebar-border: #d9d6cc;
+  --sidebar-ring: var(--brand-blue);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
