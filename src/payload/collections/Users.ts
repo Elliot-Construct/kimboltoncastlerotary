@@ -1,19 +1,36 @@
 import type { CollectionConfig } from "payload";
+import { asRoleCarrier, ROLES } from "../access";
 
 /**
- * Auth collection for the Payload admin. Minimal for the C02 spike;
- * W2-cms extends roles/fields per PLAN §5.
+ * Auth collection for the Payload admin. Extended in W2-cms with the
+ * PLAN §5 editorial roles; individual accounts with MFA/SSO or a
+ * documented equivalent are used in production.
  */
 export const Users: CollectionConfig = {
   slug: "users",
   auth: true,
   admin: {
     useAsTitle: "email",
+    group: "Administration",
+  },
+  access: {
+    read: () => true,
+    update: ({ req }) =>
+      asRoleCarrier(req.user)?.roles?.includes("administrator") ?? false,
   },
   fields: [
     {
       name: "name",
       type: "text",
+    },
+    {
+      name: "roles",
+      type: "select",
+      hasMany: true,
+      required: true,
+      defaultValue: ["contributor"],
+      options: [...ROLES],
+      admin: { description: "Least-privilege editorial roles (PLAN §5)." },
     },
   ],
 };

@@ -69,6 +69,17 @@ export interface Config {
   collections: {
     users: User;
     spikes: Spike;
+    media: Media;
+    news: News;
+    projects: Project;
+    events: Event;
+    people: Person;
+    impact: Impact;
+    reports: Report;
+    opportunities: Opportunity;
+    sources: Source;
+    'imported-items': ImportedItem;
+    enquiries: Enquiry;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +89,17 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     spikes: SpikesSelect<false> | SpikesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    news: NewsSelect<false> | NewsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    people: PeopleSelect<false> | PeopleSelect<true>;
+    impact: ImpactSelect<false> | ImpactSelect<true>;
+    reports: ReportsSelect<false> | ReportsSelect<true>;
+    opportunities: OpportunitiesSelect<false> | OpportunitiesSelect<true>;
+    sources: SourcesSelect<false> | SourcesSelect<true>;
+    'imported-items': ImportedItemsSelect<false> | ImportedItemsSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -124,6 +146,10 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Least-privilege editorial roles (PLAN §5).
+   */
+  roles: ('administrator' | 'publisher' | 'contributor' | 'events' | 'trustee' | 'reviewer')[];
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -152,6 +178,378 @@ export interface Spike {
   id: number;
   title: string;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Approved club media with rights and provenance.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Accessible alt text describing the image.
+   */
+  alt: string;
+  caption?: string | null;
+  /**
+   * Photographer or owner credit.
+   */
+  credit?: string | null;
+  /**
+   * Rights/consent status; only approved media may be published.
+   */
+  rightsStatus: 'approved' | 'pending' | 'restricted';
+  /**
+   * Image focal point as x,y percentages, e.g. 50,40.
+   */
+  focalPoint?: string | null;
+  /**
+   * Where and how this asset may be used.
+   */
+  usageConstraints?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news".
+ */
+export interface News {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  image?: (number | null) | Media;
+  /**
+   * Author or attribution, e.g. club member or external source.
+   */
+  author?: string | null;
+  publishedDate: string;
+  /**
+   * Free-text topic tags, e.g. community, youth, environment.
+   */
+  categories?: string[] | null;
+  projects?: (number | Project)[] | null;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  /**
+   * Optional search-engine metadata; falls back to title/summary.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  slug: string;
+  title: string;
+  category: 'community' | 'youth' | 'environment' | 'international';
+  startDate?: string | null;
+  endDate?: string | null;
+  projectStatus: 'planned' | 'active' | 'completed' | 'archived';
+  summary: string;
+  outcomes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  location?: string | null;
+  partners?: string[] | null;
+  media?: (number | Media)[] | null;
+  /**
+   * Supporting evidence references (links, documents, figures).
+   */
+  evidence?: string | null;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  /**
+   * Optional search-engine metadata; falls back to title/summary.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  startDate: string;
+  endDate: string;
+  /**
+   * IANA time zone, e.g. Europe/London.
+   */
+  timezone: string;
+  venue?: string | null;
+  visibility: 'public' | 'private';
+  /**
+   * Free-text topic tags, e.g. community, youth, environment.
+   */
+  categories?: string[] | null;
+  accessibility?: string | null;
+  cancelled?: boolean | null;
+  cancellationNote?: string | null;
+  organiser?: string | null;
+  /**
+   * External registration/booking link, if any.
+   */
+  bookingUrl?: string | null;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  /**
+   * Optional search-engine metadata; falls back to title/summary.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people".
+ */
+export interface Person {
+  id: number;
+  slug: string;
+  name: string;
+  role: string;
+  /**
+   * e.g. President 2026–27.
+   */
+  term?: string | null;
+  biography?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Member has consented to appear on the public site.
+   */
+  publicationPermission: boolean;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "impact".
+ */
+export interface Impact {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  year: number;
+  amount?: number | null;
+  currency?: ('GBP' | 'EUR' | 'USD' | 'other') | null;
+  fundSource?: string | null;
+  /**
+   * Reference to verified evidence (report page, register entry).
+   */
+  evidenceReference?: string | null;
+  /**
+   * Trustee approval for publishing this figure.
+   */
+  approved: boolean;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reports".
+ */
+export interface Report {
+  id: number;
+  slug: string;
+  year: number;
+  title: string;
+  /**
+   * Accessible PDF or equivalent document.
+   */
+  document?: (number | null) | Media;
+  summary?: string | null;
+  publishedDate?: string | null;
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "opportunities".
+ */
+export interface Opportunity {
+  id: number;
+  slug: string;
+  title: string;
+  type: 'membership' | 'volunteering' | 'support' | 'other';
+  summary: string;
+  eligibility?: string | null;
+  deadline?: string | null;
+  /**
+   * Approved contact route or action, e.g. /contact or mailto.
+   */
+  contactAction?: string | null;
+  openStatus: 'open' | 'closed';
+  status: 'draft' | 'review' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources".
+ */
+export interface Source {
+  id: number;
+  name: string;
+  /**
+   * District 1070, Rotary GB&I or Rotary International.
+   */
+  level: 'district' | 'gbi' | 'international';
+  /**
+   * Validated RSS/Atom/ICS/API endpoint, not a discovery lead.
+   */
+  endpointUrl: string;
+  owner?: string | null;
+  format: 'rss' | 'atom' | 'ics' | 'api' | 'manual';
+  scope?: string | null;
+  /**
+   * Attribution/usage terms agreed with the publisher.
+   */
+  permissionTerms?: string | null;
+  /**
+   * Ingestion cadence in minutes.
+   */
+  refreshIntervalMinutes?: number | null;
+  lastChecked?: string | null;
+  status: 'active' | 'paused' | 'retired';
+  /**
+   * Documented manual-curation fallback when no feed is available.
+   */
+  fallbackNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imported-items".
+ */
+export interface ImportedItem {
+  id: number;
+  source: number | Source;
+  /**
+   * Stable id from the source; upsert key with source.
+   */
+  externalId: string;
+  /**
+   * Canonical original URL; link out, never republish fully.
+   */
+  canonicalUrl: string;
+  title: string;
+  /**
+   * Permitted brief excerpt only.
+   */
+  excerpt?: string | null;
+  authorCredit?: string | null;
+  publishedAtSource?: string | null;
+  fetchedAt?: string | null;
+  categories?: string[] | null;
+  imageUrl?: string | null;
+  imageRights?: string | null;
+  visibility: 'public' | 'review' | 'hidden';
+  expiryDate?: string | null;
+  moderationState: 'review' | 'approved' | 'hidden';
+  /**
+   * Imported calendar item.
+   */
+  isEvent?: boolean | null;
+  /**
+   * iCalendar UID.
+   */
+  uid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  purpose: 'membership' | 'volunteer' | 'contact' | 'support';
+  name: string;
+  email: string;
+  message: string;
+  /**
+   * Privacy notice shown and consent given, recorded verbatim.
+   */
+  consentRecord?: string | null;
+  /**
+   * Retention/deletion basis for this enquiry.
+   */
+  retentionNote?: string | null;
+  status: 'new' | 'read' | 'replied' | 'archived';
   updatedAt: string;
   createdAt: string;
 }
@@ -186,6 +584,50 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'spikes';
         value: number | Spike;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'news';
+        value: number | News;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'people';
+        value: number | Person;
+      } | null)
+    | ({
+        relationTo: 'impact';
+        value: number | Impact;
+      } | null)
+    | ({
+        relationTo: 'reports';
+        value: number | Report;
+      } | null)
+    | ({
+        relationTo: 'opportunities';
+        value: number | Opportunity;
+      } | null)
+    | ({
+        relationTo: 'sources';
+        value: number | Source;
+      } | null)
+    | ({
+        relationTo: 'imported-items';
+        value: number | ImportedItem;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -235,6 +677,7 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -260,6 +703,247 @@ export interface UsersSelect<T extends boolean = true> {
 export interface SpikesSelect<T extends boolean = true> {
   title?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  credit?: T;
+  rightsStatus?: T;
+  focalPoint?: T;
+  usageConstraints?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news_select".
+ */
+export interface NewsSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  summary?: T;
+  content?: T;
+  image?: T;
+  author?: T;
+  publishedDate?: T;
+  categories?: T;
+  projects?: T;
+  status?: T;
+  publishedAt?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  category?: T;
+  startDate?: T;
+  endDate?: T;
+  projectStatus?: T;
+  summary?: T;
+  outcomes?: T;
+  location?: T;
+  partners?: T;
+  media?: T;
+  evidence?: T;
+  status?: T;
+  publishedAt?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  summary?: T;
+  startDate?: T;
+  endDate?: T;
+  timezone?: T;
+  venue?: T;
+  visibility?: T;
+  categories?: T;
+  accessibility?: T;
+  cancelled?: T;
+  cancellationNote?: T;
+  organiser?: T;
+  bookingUrl?: T;
+  status?: T;
+  publishedAt?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people_select".
+ */
+export interface PeopleSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  role?: T;
+  term?: T;
+  biography?: T;
+  photo?: T;
+  publicationPermission?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "impact_select".
+ */
+export interface ImpactSelect<T extends boolean = true> {
+  slug?: T;
+  name?: T;
+  description?: T;
+  year?: T;
+  amount?: T;
+  currency?: T;
+  fundSource?: T;
+  evidenceReference?: T;
+  approved?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reports_select".
+ */
+export interface ReportsSelect<T extends boolean = true> {
+  slug?: T;
+  year?: T;
+  title?: T;
+  document?: T;
+  summary?: T;
+  publishedDate?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "opportunities_select".
+ */
+export interface OpportunitiesSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  type?: T;
+  summary?: T;
+  eligibility?: T;
+  deadline?: T;
+  contactAction?: T;
+  openStatus?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources_select".
+ */
+export interface SourcesSelect<T extends boolean = true> {
+  name?: T;
+  level?: T;
+  endpointUrl?: T;
+  owner?: T;
+  format?: T;
+  scope?: T;
+  permissionTerms?: T;
+  refreshIntervalMinutes?: T;
+  lastChecked?: T;
+  status?: T;
+  fallbackNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imported-items_select".
+ */
+export interface ImportedItemsSelect<T extends boolean = true> {
+  source?: T;
+  externalId?: T;
+  canonicalUrl?: T;
+  title?: T;
+  excerpt?: T;
+  authorCredit?: T;
+  publishedAtSource?: T;
+  fetchedAt?: T;
+  categories?: T;
+  imageUrl?: T;
+  imageRights?: T;
+  visibility?: T;
+  expiryDate?: T;
+  moderationState?: T;
+  isEvent?: T;
+  uid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  purpose?: T;
+  name?: T;
+  email?: T;
+  message?: T;
+  consentRecord?: T;
+  retentionNote?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

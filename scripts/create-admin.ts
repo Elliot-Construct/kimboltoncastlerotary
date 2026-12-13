@@ -20,6 +20,7 @@ async function main(): Promise<void> {
         email: "admin@example.com",
         password: "***",
         name: "Spike Admin",
+        roles: ["administrator"],
       },
     });
     console.log("Created admin user admin@example.com");
