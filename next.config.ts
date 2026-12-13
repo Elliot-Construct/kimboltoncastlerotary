@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -6,9 +7,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   output: "standalone",
   turbopack: {
-    // node_modules is a junction to the main checkout; keep the resolution
-    // root at the workspace parent so the junctioned package stays in-root.
-    root: "C:/Users/Elliot/DataWyse/workspace",
+    // Worktrees junction node_modules to the main checkout, so package
+    // realpaths live outside this directory. Keep the turbopack root at
+    // the shared workspace parent so resolution stays in-root.
+    root: path.resolve(import.meta.dirname, ".."),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

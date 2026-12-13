@@ -1,0 +1,16 @@
+# W2-content gate stack override (BUILD-PLAN.md: one compose stack per
+# wave). Used as:
+#   docker compose -p kcrc-content -f docker-compose.yml -f docker-compose.w2.yml up -d db
+# Moves Postgres to host port 5435 and isolates the network so parallel
+# waves never clash.
+services:
+  db:
+    ports: !override
+      - "5435:5432"
+
+networks:
+  default:
+    name: kcrc-content_default
+    ipam:
+      config:
+        - subnet: 10.250.1.0/24
