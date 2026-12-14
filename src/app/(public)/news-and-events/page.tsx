@@ -48,7 +48,7 @@ export default async function NewsAndEventsPage() {
         <section aria-labelledby="discover-heading">
           <h2
             id="discover-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Where to start
           </h2>
@@ -94,7 +94,7 @@ export default async function NewsAndEventsPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="club-news-heading"
-              className="font-heading text-2xl font-bold text-deep-navy"
+              className="font-heading text-section font-bold text-deep-navy"
             >
               Latest club news
             </h2>
@@ -115,7 +115,7 @@ export default async function NewsAndEventsPage() {
         <section aria-labelledby="wider-news-heading" className="mt-12">
           <h2
             id="wider-news-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Beyond the club
           </h2>
@@ -130,7 +130,7 @@ export default async function NewsAndEventsPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="events-heading"
-              className="font-heading text-2xl font-bold text-deep-navy"
+              className="font-heading text-section font-bold text-deep-navy"
             >
               Upcoming events
             </h2>

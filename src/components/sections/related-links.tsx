@@ -25,7 +25,7 @@ export function RelatedLinks({
     >
       <h2
         id="related-heading"
-        className="font-heading text-lg font-semibold text-deep-navy"
+        className="font-heading text-card font-semibold text-deep-navy"
       >
         {title}
       </h2>

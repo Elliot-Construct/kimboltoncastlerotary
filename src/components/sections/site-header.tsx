@@ -10,11 +10,11 @@ import { CONTACT_CTA, PRIMARY_NAV, EXTERNAL_LINKS } from "@/lib/content/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Site header per the W5 brief §6: logo (links home), exactly four primary
- * nav links (About Us, Our Work, News & Events, Get Involved), a Contact CTA
- * button, and a mobile menu with the same structure. No Home item, no
- * dropdowns or mega menus. The active page is marked with aria-current and a
- * visible underline so the indicator is never colour-only.
+ * Site header per the W6 brief §12: logo only (links home — no duplicated
+ * club-name text beside it), exactly four primary nav links, a gold Contact
+ * CTA, and a mobile menu with the same structure. Open Sans throughout via
+ * the global font-sans stack. The active page is marked with aria-current and
+ * a gold underline so the indicator is never colour-only.
  */
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
@@ -38,18 +38,18 @@ export function SiteHeader() {
 
   const linkClass = (href: string) =>
     cn(
-      "py-1 text-sm text-charcoal transition-colors hover:text-brand-navy",
+      "py-2 text-nav font-medium text-charcoal transition-colors hover:text-brand-navy",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
       isActive(href) &&
-        "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-4",
+        "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]",
     );
 
   return (
-    <header className="border-b border-border bg-card">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
+      <div className="kcrc-container flex min-h-[var(--header-height)] items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-3 font-semibold text-deep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+          className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
           aria-label="Kimbolton Castle Rotary Club — home"
         >
           <Image
@@ -58,17 +58,12 @@ export function SiteHeader() {
             width={139}
             height={48}
             priority
-            className="h-10 w-auto shrink-0"
+            className="h-12 w-auto shrink-0"
           />
-          <span className="text-sm leading-tight">
-            Kimbolton Castle
-            <br />
-            Rotary Club
-          </span>
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-5">
+          <ul className="flex items-center gap-7">
             {PRIMARY_NAV.map(({ href, label }) => (
               <li key={href}>
                 <Link
@@ -84,14 +79,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild className="hidden sm:inline-flex">
+          <Button
+            asChild
+            className="hidden rounded-full bg-brand-gold px-5 font-semibold text-deep-navy hover:bg-brand-gold/85 sm:inline-flex"
+          >
             <Link href={CONTACT_CTA.href}>{CONTACT_CTA.label}</Link>
           </Button>
           <Button
             ref={toggleRef}
             variant="outline"
             size="icon"
-            className="lg:hidden size-11"
+            className="lg:hidden size-11 rounded-full"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -107,16 +105,16 @@ export function SiteHeader() {
         className={cn("border-t border-border bg-card lg:hidden", !open && "hidden")}
       >
         <nav aria-label="Mobile">
-          <ul className="mx-auto max-w-6xl px-4 py-2">
+          <ul className="kcrc-container py-2">
             {PRIMARY_NAV.map(({ href, label }) => (
               <li key={href} className="border-b border-border/60 last:border-0">
                 <Link
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "block py-2.5 text-sm",
+                    "block py-3 text-base",
                     isActive(href)
-                      ? "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-4"
+                      ? "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]"
                       : "text-charcoal hover:text-brand-navy",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
                   )}
@@ -126,10 +124,10 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
-            <li className="py-2.5">
+            <li className="py-3">
               <Link
                 href={CONTACT_CTA.href}
-                className="block text-sm font-medium text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="block text-base font-semibold text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                 onClick={() => setOpen(false)}
               >
                 {CONTACT_CTA.label}

@@ -28,7 +28,7 @@ export default function CharitableTrustPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="identity-heading">
-          <h2 id="identity-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="identity-heading" className="font-heading text-section font-bold text-deep-navy">
             Legal identity
           </h2>
           <p className="mt-3 text-charcoal">
@@ -41,7 +41,7 @@ export default function CharitableTrustPage() {
           </p>
         </section>
         <section aria-labelledby="remit-heading">
-          <h2 id="remit-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="remit-heading" className="font-heading text-section font-bold text-deep-navy">
             Remit
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-charcoal">
@@ -51,7 +51,7 @@ export default function CharitableTrustPage() {
           </ul>
         </section>
         <section aria-labelledby="governance-heading">
-          <h2 id="governance-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="governance-heading" className="font-heading text-section font-bold text-deep-navy">
             Governance
           </h2>
           <p className="mt-3 text-charcoal">

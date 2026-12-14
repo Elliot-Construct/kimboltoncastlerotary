@@ -29,7 +29,7 @@ export default function JoinPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="faq-heading" className="font-heading text-section font-bold text-deep-navy">
             Membership questions, answered
           </h2>
           <dl className="mt-4 space-y-4">
@@ -57,7 +57,7 @@ export default function JoinPage() {
           </dl>
         </section>
         <section aria-labelledby="form-heading">
-          <h2 id="form-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="form-heading" className="font-heading text-section font-bold text-deep-navy">
             Visitor or membership enquiry
           </h2>
           <div className="mt-4">

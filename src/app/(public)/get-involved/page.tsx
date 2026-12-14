@@ -39,7 +39,7 @@ export default async function GetInvolvedPage() {
         <section aria-labelledby="routes-heading">
           <h2
             id="routes-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Four ways in
           </h2>
@@ -96,7 +96,7 @@ export default async function GetInvolvedPage() {
         <section aria-labelledby="who-heading" className="mt-12">
           <h2
             id="who-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Who you&apos;ll meet
           </h2>

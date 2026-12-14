@@ -17,10 +17,34 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-editorial: var(--font-editorial);
+  /* W6B fix: this was `var(--font-sans)` — a circular self-reference that is
+     invalid at computed-value time and shadowed the real stack below. The
+     utility now inlines the real Open Sans stack (next/font variable with a
+     literal fallback, so it resolves even where the variable is not in scope). */
+  --font-sans: var(--font-open-sans, "Open Sans"), "Open Sans", "Segoe UI",
+    Arial, Helvetica, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
   --font-heading: var(--font-sans);
+  /* Responsive type scale (W6 brief §4.3). clamp(min, fluid, max):
+     min = mobile size, max = desktop size. */
+  --text-hero: clamp(2.375rem, 1.86rem + 2.58vw, 5rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.02em;
+  --text-page-title: clamp(2.125rem, 1.72rem + 2.03vw, 3.75rem);
+  --text-page-title--line-height: 1.1;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-section: clamp(1.625rem, 1.39rem + 1.18vw, 2.5rem);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.01em;
+  --text-card: clamp(1.125rem, 1.05rem + 0.39vw, 1.5rem);
+  --text-card--line-height: 1.25;
+  --text-body: clamp(1rem, 0.97rem + 0.16vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-nav: clamp(0.875rem, 0.85rem + 0.13vw, 1rem);
+  --text-nav--line-height: 1.4;
+  --text-meta: clamp(0.75rem, 0.73rem + 0.1vw, 0.875rem);
+  --text-meta--line-height: 1.4;
   --color-brand-royal: var(--brand-royal);
   --color-brand-azure: var(--brand-azure);
   --color-brand-gold: var(--brand-gold);
@@ -81,10 +105,8 @@
   --deep-navy: #102a52;
   --white: #ffffff;
 
-  /* Typography */
-  --font-sans: var(--font-open-sans), "Open Sans", "Segoe UI", Arial,
-    Helvetica, sans-serif;
-  --font-editorial: Georgia, "Times New Roman", serif;
+  /* Typography: --font-sans/--font-editorial are defined in @theme inline
+     above (W6B: the circular :root redefinitions were removed with it). */
 
   /* Spacing scale reference: 4px base — 4, 8, 12, 16, 24, 32, 48, 64px.
      Tailwind v4 --spacing defaults to 0.25rem; do not override. */
@@ -96,6 +118,17 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
+
+  /* Layout system (W6 brief §15): header height, hero floor, section rhythm,
+     content and reading measures. Fluid section padding gives large
+     introductory sections room while keeping compact sections tight. */
+  --header-height: 4.5rem;
+  --hero-min-height: clamp(26rem, 55vh, 40rem);
+  --section-pad-y: clamp(3rem, 2.1rem + 4.5vw, 6rem);
+  --section-pad-y-compact: clamp(2rem, 1.6rem + 2vw, 3.5rem);
+  --content-width: 72rem;
+  --content-width-narrow: 45rem;
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
 
   /* Motion */
   --motion-duration-fast: 150ms;
@@ -160,6 +193,7 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    font-size: var(--text-body);
   }
   html {
     @apply font-sans;
@@ -217,5 +251,26 @@
     background: var(--image-overlay);
     border-radius: inherit;
     pointer-events: none;
+  }
+
+  /* Layout primitives (W6 brief §15). */
+  .kcrc-container {
+    margin-inline: auto;
+    max-width: var(--content-width);
+    padding-inline: var(--gutter);
+  }
+  .kcrc-container-narrow {
+    margin-inline: auto;
+    max-width: var(--content-width-narrow);
+    padding-inline: var(--gutter);
+  }
+  .kcrc-section {
+    padding-block: var(--section-pad-y);
+  }
+  .kcrc-section-compact {
+    padding-block: var(--section-pad-y-compact);
+  }
+  .kcrc-prose-measure {
+    max-width: 65ch;
   }
 }

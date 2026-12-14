@@ -28,7 +28,7 @@ export default function CountryFayrePage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="purpose-heading">
-          <h2 id="purpose-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="purpose-heading" className="font-heading text-section font-bold text-deep-navy">
             What it is
           </h2>
           <p className="mt-3 text-charcoal">
@@ -40,7 +40,7 @@ export default function CountryFayrePage() {
           </p>
         </section>
         <section aria-labelledby="organiser-heading">
-          <h2 id="organiser-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="organiser-heading" className="font-heading text-section font-bold text-deep-navy">
             Who organises it
           </h2>
           <p className="mt-3 text-charcoal">

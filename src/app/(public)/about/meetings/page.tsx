@@ -31,7 +31,7 @@ export default function MeetingsPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="schedule-heading">
-          <h2 id="schedule-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="schedule-heading" className="font-heading text-section font-bold text-deep-navy">
             Schedule and venue
           </h2>
           <p className="mt-3 text-charcoal">
@@ -50,7 +50,7 @@ export default function MeetingsPage() {
           ) : null}
         </section>
         <section aria-labelledby="visit-heading">
-          <h2 id="visit-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="visit-heading" className="font-heading text-section font-bold text-deep-navy">
             Arranging a visit
           </h2>
           <p className="mt-3 text-charcoal">

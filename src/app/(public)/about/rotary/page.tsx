@@ -28,7 +28,7 @@ export default function AboutRotaryPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="service-heading">
-          <h2 id="service-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="service-heading" className="font-heading text-section font-bold text-deep-navy">
             Service Above Self
           </h2>
           <p className="mt-3 text-charcoal">
@@ -39,7 +39,7 @@ export default function AboutRotaryPage() {
           </p>
         </section>
         <section aria-labelledby="structure-heading">
-          <h2 id="structure-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="structure-heading" className="font-heading text-section font-bold text-deep-navy">
             District, GB&amp;I and International
           </h2>
           <p className="mt-3 text-charcoal">
