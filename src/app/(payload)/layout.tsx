@@ -1,7 +1,7 @@
 /* Payload admin route group — pass-through layout; the root layout owns html/body. */
 import config from "@payload-config";
 import "@payloadcms/next/css";
-import { handleServerFunctions } from "@payloadcms/next/layouts";
+import { RootLayout, handleServerFunctions } from "@payloadcms/next/layouts";
 import type { ServerFunctionClient } from "payload";
 import React from "react";
 import { importMap } from "./admin/importMap";
@@ -23,6 +23,10 @@ type Args = {
   children: React.ReactNode;
 };
 
-const Layout = ({ children }: Args) => <>{children}</>;
+const Layout = ({ children }: Args) => (
+  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+    {children}
+  </RootLayout>
+);
 
 export default Layout;
