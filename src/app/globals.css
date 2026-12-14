@@ -238,6 +238,73 @@
   }
 }
 
+/* Hero entrance (W6 brief §5.4): restrained photographic + text reveal.
+   The global prefers-reduced-motion rule above collapses these to an
+   instant final state, so reduced-motion users get the static composition. */
+@keyframes kcrc-hero-image-in {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kcrc-hero-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kcrc-hero-enter-image {
+  animation: kcrc-hero-image-in 900ms var(--motion-ease-out) both;
+}
+.kcrc-hero-enter-text {
+  animation: kcrc-hero-text-in 600ms var(--motion-ease-out) both;
+}
+
+/* Explicit bento composition (W6 brief §6.1): designed grid areas rather
+   than automatic placement. Mobile is a single editorial column; tablet is
+   a two-column arrangement with no orphaned half-width cards; desktop is
+   the asymmetric four-item composition (large feature left across two
+   rows, wide feature top-right, two supporting cards below it). */
+.kcrc-bento-areas {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "community"
+    "youth"
+    "environment"
+    "international";
+}
+
+@media (min-width: 640px) {
+  .kcrc-bento-areas {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "community community"
+      "youth environment"
+      "international international";
+  }
+}
+
+@media (min-width: 1024px) {
+  .kcrc-bento-areas {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-areas:
+      "community community youth youth"
+      "community community environment international";
+  }
+}
+
 /* Image treatment utility: rounded, shadowed photography per asset register */
 @layer components {
   .kcrc-image {
