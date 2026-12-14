@@ -18,7 +18,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const event = (await getPublicEvents()).find((e) => e.slug === slug);
+  const event =
+    (await getPublicEvents()).find((e) => e.slug === slug) ??
+    EVENTS.find((e) => e.slug === slug);
   return {
     title: event?.title ?? "Event",
     description: event?.description,
@@ -28,7 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const { slug } = await params;
   const all = await getPublicEvents();
-  const event = all.find((e) => e.slug === slug);
+  // CMS events are authoritative; the static registry is the fallback so
+  // detail links for non-CMS events never 404 (W5H visual review finding).
+  const event =
+    all.find((e) => e.slug === slug) ?? EVENTS.find((e) => e.slug === slug);
   if (!event) notFound();
 
   const related = all.filter((e) => e.slug !== slug).slice(0, 3);

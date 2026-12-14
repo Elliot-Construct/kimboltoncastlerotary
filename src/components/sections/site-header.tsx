@@ -91,7 +91,7 @@ export function SiteHeader() {
             ref={toggleRef}
             variant="outline"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden size-11"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}

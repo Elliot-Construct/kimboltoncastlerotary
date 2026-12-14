@@ -71,7 +71,7 @@ export default function JoinPage() {
                 { name: "phone", label: "Phone (optional)", type: "tel" },
                 {
                   name: "interest",
-                  label: "I&apos;d like to…",
+                  label: "I'd like to…",
                   type: "select",
                   options: [
                     { value: "visit", label: "Visit a meeting" },

@@ -15,6 +15,7 @@ import {
   getPublicEvents,
   getSiteSettings,
 } from "@/lib/content/access";
+import { NEWS } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
@@ -90,7 +91,14 @@ export default async function HomePage() {
   ]);
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const upcoming = events.filter((e) => !e.cancelled && e.startsAt >= todayIso());
-  const clubNews = news.filter((n) => n.source === "club").slice(0, 2);
+  // Local-first (matches /news): static club stories lead, CMS versions win
+  // when they share a slug — so verified club content is never displaced by
+  // newer CMS-only items (W5H visual review finding).
+  const cmsBySlug = new Map(news.map((n) => [n.slug, n]));
+  const clubNews = [
+    ...NEWS.filter((n) => n.source === "club").map((n) => cmsBySlug.get(n.slug) ?? n),
+    ...news.filter((n) => n.source === "club" && !cmsBySlug.has(n.slug)),
+  ].slice(0, 2);
 
   return (
     <>

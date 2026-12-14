@@ -18,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const item = await getNewsBySlug(slug);
+  const item = (await getNewsBySlug(slug)) ?? NEWS.find((n) => n.slug === slug);
   return {
     title: item?.title ?? "News",
     description: item?.summary,
@@ -27,7 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
-  const item = await getNewsBySlug(slug);
+  // CMS first; static club stories (data.ts) are the fallback so listing
+  // links for non-CMS items never 404 (W5H visual review finding).
+  const item = (await getNewsBySlug(slug)) ?? NEWS.find((n) => n.slug === slug);
   if (!item) notFound();
 
   const related = (await getPublishedNews())

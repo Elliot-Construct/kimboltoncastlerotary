@@ -67,7 +67,7 @@ export default function ContactPage() {
           </div>
         </section>
       <RelatedLinks
-        title="Other routes"
+        title="More to explore"
         links={[
           { href: "/get-involved", label: "Get involved" },
           { href: "/about/meetings", label: "Meetings and visits" },
