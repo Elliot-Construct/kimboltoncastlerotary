@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventCard } from "@/components/sections/cards";
@@ -6,6 +7,9 @@ import { PageHeader } from "@/components/sections/page-header";
 import { getPublicEvents } from "@/lib/content/access";
 import { pastEvents, upcomingEvents } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "What's On",
@@ -26,6 +30,7 @@ const CATEGORIES = [
 ];
 
 export default async function WhatsOnPage({ searchParams }: Props) {
+  await connection();
   return (
     <Suspense
       fallback={

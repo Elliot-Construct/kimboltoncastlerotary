@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Breadcrumbs } from "@/components/sections/breadcrumbs";
 import { RelatedLinks } from "@/components/sections/related-links";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { getPeople } from "@/lib/content/access";
 import { PEOPLE } from "@/lib/content/data";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Our People",
@@ -17,6 +21,7 @@ export const metadata: Metadata = {
  * officer list is the degraded fallback when the CMS is unreachable.
  */
 export default async function PeoplePage() {
+  await connection();
   const cmsPeople = await getPeople();
   const people = cmsPeople.length > 0 ? cmsPeople : PEOPLE;
 

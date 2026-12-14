@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { Suspense } from "react";
 import { NewsCard } from "@/components/sections/cards";
@@ -7,6 +8,9 @@ import { getPublishedNews } from "@/lib/content/access";
 import { newsBySource, type NewsItem } from "@/lib/content/data";
 import { getFeedStore, getSourceConfigs } from "@/jobs/feed-sync";
 import { SOURCE_CONFIG_BY_ID } from "@/lib/feeds/source-config";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "News & Stories",
@@ -85,6 +89,7 @@ async function externalNews(): Promise<NewsItem[]> {
 }
 
 export default async function NewsPage({ searchParams }: Props) {
+  await connection();
   return (
     <Suspense
       fallback={

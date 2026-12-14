@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { PhotoTile } from "@/components/sections/photo-tile";
@@ -6,6 +7,9 @@ import { EventCard, NewsCard } from "@/components/sections/cards";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { getPublishedNews, getPublicEvents } from "@/lib/content/access";
 import { todayIso } from "@/lib/format";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "News & Events",
@@ -20,6 +24,7 @@ export const metadata: Metadata = {
  * hover-only discovery.
  */
 export default async function NewsAndEventsPage() {
+  await connection();
   const [news, events] = await Promise.all([getPublishedNews(), getPublicEvents()]);
   const clubNews = news.filter((n) => n.source === "club").slice(0, 2);
   const widerNews = news.filter((n) => n.source !== "club").slice(0, 3);

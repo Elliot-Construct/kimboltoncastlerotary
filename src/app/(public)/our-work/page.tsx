@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { PhotoTile } from "@/components/sections/photo-tile";
@@ -6,6 +7,9 @@ import { ProjectCard } from "@/components/sections/cards";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { AREAS_OF_WORK } from "@/lib/content/site";
 import { getPublishedProjects } from "@/lib/content/access";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Our Work",
@@ -43,6 +47,7 @@ const AREA_IMAGE: Record<string, { src: string; alt: string; caption: string }> 
  * directory. Tiles are links; no hover-only discovery.
  */
 export default async function OurWorkPage() {
+  await connection();
   const projects = await getPublishedProjects();
 
   return (

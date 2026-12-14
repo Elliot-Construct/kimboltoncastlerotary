@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { EventCard, ProjectCard } from "@/components/sections/cards";
 import { PhotoTile } from "@/components/sections/photo-tile";
@@ -15,6 +16,9 @@ import {
   getSiteSettings,
 } from "@/lib/content/access";
 import { todayIso } from "@/lib/format";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 /** Photographic hero image per area of work, from the approved asset register. */
 const AREA_IMAGE: Record<string, { src: string; alt: string; caption: string }> = {
@@ -77,6 +81,7 @@ const CLUB_LIFE_SLIDES = [
  * All motion is gated on prefers-reduced-motion by the creative components.
  */
 export default async function HomePage() {
+  await connection();
   const [settings, news, projects, events] = await Promise.all([
     getSiteSettings(),
     getPublishedNews(),

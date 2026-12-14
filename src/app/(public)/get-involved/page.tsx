@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { PhotoTile } from "@/components/sections/photo-tile";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { getPeople, getPublishedProjects } from "@/lib/content/access";
+
+// CMS-backed content: no static prerender; revalidate per request.
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Get Involved",
@@ -18,6 +22,7 @@ export const metadata: Metadata = {
  * hover-only discovery.
  */
 export default async function GetInvolvedPage() {
+  await connection();
   const [people, projects] = await Promise.all([
     getPeople(),
     getPublishedProjects(),

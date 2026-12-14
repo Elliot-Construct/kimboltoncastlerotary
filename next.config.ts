@@ -57,8 +57,9 @@ if (isProduction) {
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents/partialPrefetching removed in W5: public pages are now
+  // CMS-backed and request-dynamic (connection() + revalidate = 0), which
+  // cacheComponents rejects. Static prerender returns where content allows.
   output: "standalone",
   turbopack: {
     // Worktrees junction node_modules to the main checkout, so package

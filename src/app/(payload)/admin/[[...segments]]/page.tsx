@@ -12,9 +12,6 @@ type Args = {
   }>;
 };
 
-/* Admin is runtime-dynamic (auth, DB); allow blocking prerender under Cache Components. */
-export const instant = false;
-
 export const generateMetadata = ({
   params,
   searchParams,
