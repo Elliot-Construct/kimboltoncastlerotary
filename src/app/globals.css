@@ -351,3 +351,6 @@
   }
 }
 
+
+/* Editorial serif for selected major headings and quotations (W6 §4.2). */
+.font-editorial { font-family: var(--font-editorial); }

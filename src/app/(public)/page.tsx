@@ -145,7 +145,7 @@ export default async function HomePage() {
             {/* Intentional line breaks and controlled width (§5.2); the two
                 lines are SITE_TAGLINE split for composition. */}
             <h1
-              className="kcrc-hero-enter-text mt-3 font-heading text-hero font-bold"
+              className="kcrc-hero-enter-text mt-3 font-editorial text-hero font-bold"
               style={{ animationDelay: "160ms" }}
             >
               Rooted in Kimbolton.
@@ -198,7 +198,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="intro-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="font-editorial text-section font-bold text-deep-navy"
             >
               A Rotary club that stays close to home
             </h2>
@@ -244,7 +244,7 @@ export default async function HomePage() {
       >
         <h2
           id="areas-heading"
-          className="font-heading text-section font-bold text-deep-navy"
+          className="font-editorial text-section font-bold text-deep-navy"
         >
           Our work in four areas
         </h2>
@@ -291,7 +291,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="impact-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="font-editorial text-section font-bold text-deep-navy"
             >
               Charitable impact
             </h2>
@@ -337,7 +337,7 @@ export default async function HomePage() {
           >
             <h2
               id="featured-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="font-editorial text-section font-bold text-deep-navy"
             >
               Featured projects
             </h2>
@@ -361,7 +361,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="featured-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="font-editorial text-section font-bold text-deep-navy"
             >
               Featured projects
             </h2>
@@ -441,7 +441,7 @@ export default async function HomePage() {
       >
         <h2
           id="beyond-heading"
-          className="font-heading text-section font-bold text-deep-navy"
+          className="font-editorial text-section font-bold text-deep-navy"
         >
           Rotary beyond Kimbolton
         </h2>
@@ -494,7 +494,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="events-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="font-editorial text-section font-bold text-deep-navy"
             >
               What&apos;s on
             </h2>
@@ -555,7 +555,7 @@ export default async function HomePage() {
       >
         <h2
           id="clublife-heading"
-          className="font-heading text-section font-bold text-deep-navy"
+          className="font-editorial text-section font-bold text-deep-navy"
         >
           Club life
         </h2>

@@ -36,8 +36,14 @@ vi.mock("@/lib/feeds/syndication", () => ({
   WIDER_ROTARY_CALENDAR_NOTE: "note",
 }));
 
-import { GET as rssGet } from "../../app/rss.xml/route";
-import { GET as icsGet, escapeIcsText, foldIcsLine } from "../../app/feeds/events.ics/route";
+import { GET as rssGet, mergeFirstPartyNews } from "../../app/rss.xml/route";
+import {
+  GET as icsGet,
+  escapeIcsText,
+  foldIcsLine,
+  mergeFirstPartyEvents,
+} from "../../app/feeds/events.ics/route";
+import type { FirstPartyEvent, FirstPartyNewsItem } from "@/lib/feeds/syndication";
 
 function resetSeam() {
   seam.news = [];
@@ -77,6 +83,32 @@ describe("/rss.xml", () => {
     const body = await (await rssGet()).text();
     expect(body).toContain("First-party club news");
     expect(body).not.toContain("rotarygbi.org");
+  });
+
+  it("merges static club stories so the feed is never empty (§13.7 local-first)", async () => {
+    resetSeam();
+    // CMS serves no news; the static first-party registry must still
+    // populate the feed (same local-first rule as the news hub).
+    const body = await (await rssGet()).text();
+    expect(body).toContain("<item>");
+    expect(body).toContain("Alex Tudor charter night");
+    expect(body).toContain("kimboltoncastlerotary:news:alex-tudor-charter-night");
+  });
+
+  it("CMS news wins on slug collision in the merge", () => {
+    const cms: FirstPartyNewsItem = {
+      slug: "alex-tudor-charter-night",
+      title: "CMS charter night",
+      summary: "",
+      publishedAt: "2026-12-01T10:00:00.000Z",
+      url: "/news/alex-tudor-charter-night",
+    };
+    const merged = mergeFirstPartyNews([cms]);
+    const story = merged.filter((n) => n.slug === "alex-tudor-charter-night");
+    expect(story).toHaveLength(1);
+    expect(story[0].title).toBe("CMS charter night");
+    // Static-only stories are still appended.
+    expect(merged.some((n) => n.slug !== "alex-tudor-charter-night")).toBe(true);
   });
 
   it("reports stale freshness when last-good data is served (§13.6)", async () => {
@@ -156,6 +188,34 @@ describe("/feeds/events.ics", () => {
     const body = await (await icsGet()).text();
     expect(body).toContain("X-WR-CALNAME:Kimbolton Castle Rotary — Club Events");
     expect(body).not.toContain("rotary-ribi.org");
+  });
+
+  it("merges static registry events so the feed is never empty (§13.7 local-first)", async () => {
+    resetSeam();
+    // CMS serves nothing; the static first-party registry must still
+    // populate the calendar (same local-first rule as /whats-on).
+    const body = await (await icsGet()).text();
+    expect(body).toContain("BEGIN:VEVENT");
+    expect(body).toContain("Country Fayre & Classic Car Show");
+    expect(body).toContain("DTSTART;VALUE=DATE:");
+  });
+
+  it("CMS events win on slug collision in the merge", () => {
+    const cms: FirstPartyEvent = {
+      slug: "weekly-meeting",
+      title: "CMS weekly meeting",
+      summary: "",
+      startAt: "2026-12-17T19:00:00.000Z",
+      timezone: "Europe/London",
+      allDay: false,
+      cancelled: false,
+    };
+    const merged = mergeFirstPartyEvents([cms], "2026-12-14");
+    const meeting = merged.filter((e) => e.slug === "weekly-meeting");
+    expect(meeting).toHaveLength(1);
+    expect(meeting[0].title).toBe("CMS weekly meeting");
+    // Static-only events are still appended.
+    expect(merged.some((e) => e.slug === "country-fayre-2027")).toBe(true);
   });
 
   it("escapes ICS text per RFC 5545", () => {

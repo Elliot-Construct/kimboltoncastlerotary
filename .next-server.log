@@ -1,0 +1,17 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.221:3000
+✓ Ready in 279ms
+✓ Running next.config.ts took 57ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+[04:55:11] [33mWARN[39m: [36mNo email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.[39m
+getFromImportMap: PayloadComponent not found in importMap {
+  key: '@payloadcms/next/rsc#CollectionCards',
+  PayloadComponent: '@payloadcms/next/rsc#CollectionCards',
+  schemaPath: ''
+} You may need to run the `payload generate:importmap` command to generate the importMap ahead of runtime.
+getFromImportMap: PayloadComponent not found in importMap {
+  key: '@payloadcms/next/rsc#CollectionCards',
+  PayloadComponent: '@payloadcms/next/rsc#CollectionCards',
+  schemaPath: ''
+} You may need to run the `payload generate:importmap` command to generate the importMap ahead of runtime.

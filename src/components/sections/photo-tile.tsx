@@ -60,10 +60,11 @@ export function PhotoTile({
   sizes?: string;
 }) {
   const [active, setActive] = useState(false);
+  // grid-area belongs on the grid item (the Link) only; the fill-positioned
+  // Image must not repeat it, or area locators match the tile twice.
   const focalStyle = {
     "--focal": focal,
     "--focal-sm": focalSm,
-    gridArea,
   } as CSSProperties;
   return (
     <Link
@@ -113,7 +114,7 @@ export function PhotoTile({
         <p className="mt-2 text-sm text-charcoal">{why}</p>
         <p className="mt-1 text-sm text-charcoal">{what}</p>
         {caption || credit ? (
-          <p className="mt-auto pt-3 text-xs text-muted-foreground">
+          <p className="mt-auto pt-3 text-xs text-charcoal">
             {caption ? `${caption}. ` : ""}
             {credit ? `Photo: ${credit}` : ""}
           </p>
