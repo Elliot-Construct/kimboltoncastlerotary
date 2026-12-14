@@ -21,7 +21,10 @@ export const enforcePublishRole: CollectionBeforeValidateHook = ({ req, data }) 
   if (requested !== "published") return data;
 
   const user = asRoleCarrier(req.user);
-  if (canPublish(user)) {
+  // Anonymous Local API writes (feed jobs, scripts, tests) are the trusted
+  // server context — collection access control already gates REST writes,
+  // so only a present user lacking the privilege is downgraded.
+  if (!user || canPublish(user)) {
     // Stamp the publish time server-side; a body-supplied value is ignored.
     (data as { publishedAt?: unknown }).publishedAt = new Date().toISOString();
     return data;

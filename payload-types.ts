@@ -109,8 +109,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -477,6 +481,10 @@ export interface Source {
   id: number;
   name: string;
   /**
+   * Schema feed source id (FEED_SOURCES) this row configures; falls back to name.
+   */
+  feedSourceId?: string | null;
+  /**
    * District 1070, Rotary GB&I or Rotary International.
    */
   level: 'district' | 'gbi' | 'international';
@@ -486,15 +494,43 @@ export interface Source {
   endpointUrl: string;
   owner?: string | null;
   format: 'rss' | 'atom' | 'ics' | 'api' | 'manual';
+  /**
+   * What the adapter ingests from this source.
+   */
+  kind: 'news' | 'events';
   scope?: string | null;
   /**
    * Attribution/usage terms agreed with the publisher.
    */
   permissionTerms?: string | null;
   /**
+   * Attribution string shown with imported content.
+   */
+  attribution?: string | null;
+  /**
    * Ingestion cadence in minutes.
    */
   refreshIntervalMinutes?: number | null;
+  /**
+   * Enablement: unchecked sources are not synced or published.
+   */
+  enabled?: boolean | null;
+  /**
+   * Auto-publish permission: approved items may publish without further review.
+   */
+  autoPublish?: boolean | null;
+  /**
+   * Max excerpt characters carried from this source.
+   */
+  excerptLimit?: number | null;
+  /**
+   * May source images be carried? Only with recorded rights (imageRights).
+   */
+  allowImages?: boolean | null;
+  /**
+   * Default moderation for imported items from this source.
+   */
+  moderation?: ('review' | 'auto-approve') | null;
   lastChecked?: string | null;
   status: 'active' | 'paused' | 'retired';
   /**
@@ -923,13 +959,21 @@ export interface OpportunitiesSelect<T extends boolean = true> {
  */
 export interface SourcesSelect<T extends boolean = true> {
   name?: T;
+  feedSourceId?: T;
   level?: T;
   endpointUrl?: T;
   owner?: T;
   format?: T;
+  kind?: T;
   scope?: T;
   permissionTerms?: T;
+  attribution?: T;
   refreshIntervalMinutes?: T;
+  enabled?: T;
+  autoPublish?: T;
+  excerptLimit?: T;
+  allowImages?: T;
+  moderation?: T;
   lastChecked?: T;
   status?: T;
   fallbackNote?: T;
@@ -1019,6 +1063,61 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName?: string | null;
+  tagline?: string | null;
+  contactEmail?: string | null;
+  address?: string | null;
+  socialLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Slugs of projects featured on the homepage.
+   */
+  featuredProjectSlugs?: string[] | null;
+  /**
+   * Slugs of news items featured on the homepage.
+   */
+  featuredNewsSlugs?: string[] | null;
+  /**
+   * Slugs of events featured on the homepage.
+   */
+  featuredEventSlugs?: string[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
+  contactEmail?: T;
+  address?: T;
+  socialLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  featuredProjectSlugs?: T;
+  featuredNewsSlugs?: T;
+  featuredEventSlugs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

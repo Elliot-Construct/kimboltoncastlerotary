@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { getPublishedNews, getNewsBySlug } from "@/lib/content/access";
 import { NEWS, getNews } from "@/lib/content/data";
 import { formatDate } from "@/lib/format";
 
@@ -9,13 +10,23 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return NEWS.map((n) => ({ slug: n.slug }));
+/**
+ * W5E §12.3: canonical /news/[slug] resolved from the CMS. Static params
+ * come from published docs; the static registry remains a fallback for
+ * legacy seeded slugs when the CMS is unreachable or empty.
+ */
+export async function generateStaticParams() {
+  const published = await getPublishedNews({ limit: 200 });
+  const slugs = new Set(published.map((n) => n.slug));
+  for (const item of NEWS) {
+    if (item.source === "club") slugs.add(item.slug);
+  }
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const item = getNews(slug);
+  const item = (await getNewsBySlug(slug)) ?? getNews(slug);
   return {
     title: item?.title ?? "News",
     description: item?.summary,
@@ -24,11 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
-  const item = getNews(slug);
+  // CMS is authoritative; static registry is the degraded fallback.
+  const cmsItem = await getNewsBySlug(slug);
+  const item = cmsItem ?? getNews(slug);
   if (!item) notFound();
+  const image = cmsItem?.image;
 
   // External items link out to the original site; no duplicate indexable page.
-  if (item.source !== "club" && item.url) {
+  if (item.source !== "club" && item.url && !item.url.startsWith("/")) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <p className="text-sm text-muted-foreground">
@@ -63,6 +77,14 @@ export default async function NewsArticlePage({ params }: Props) {
         <time dateTime={item.publishedAt}>{formatDate(item.publishedAt)}</time>
         {item.author ? ` · ${item.author}` : ""} · {item.sourceLabel}
       </p>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={image.url}
+          alt={image.alt ?? item.title}
+          className="mt-6 w-full rounded-xl"
+        />
+      ) : null}
       <p className="mt-6 max-w-prose text-lg text-charcoal">{item.summary}</p>
       <div className="mt-8">
         <Button asChild variant="outline">
