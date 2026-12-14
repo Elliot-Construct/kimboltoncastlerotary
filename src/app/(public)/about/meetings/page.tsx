@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/sections/page-header";
@@ -14,6 +16,15 @@ export default function MeetingsPage() {
   const meeting = EVENTS.find((e) => e.category === "meeting");
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/about", label: "About Us" },
+            { label: "Meetings and visits" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Meetings and visits"
         lede="Come and see what the club is about. Visitors are always welcome."
@@ -54,6 +65,14 @@ export default function MeetingsPage() {
             </Button>
           </div>
         </section>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/whats-on", label: "What's On calendar" },
+          { href: "/get-involved/join", label: "Join or visit" },
+          { href: "/about", label: "About the club" },
+        ]}
+      />
       </div>
     </>
   );

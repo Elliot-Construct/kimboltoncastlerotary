@@ -27,19 +27,26 @@ export const EXTERNAL_LINKS = {
   gbMagazine: "https://magazine.rotarygbi.org/",
 } as const;
 
-/** Main navigation per PLAN §4. Country Fayre is a featured link, not nav. */
+/**
+ * Main navigation per the W5 brief §6: exactly four landing pages plus the
+ * Contact CTA. No Home item (the logo links home), no dropdowns or mega
+ * menus. Country Fayre, News, What's On and the Charitable Trust are
+ * discovered through the landing pages and footer, not the primary nav.
+ */
 export const PRIMARY_NAV = [
-  { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/our-work", label: "Our Work" },
-  { href: "/whats-on", label: "What's On" },
-  { href: "/news", label: "News & Stories" },
+  { href: "/news-and-events", label: "News & Events" },
   { href: "/get-involved", label: "Get Involved" },
-  { href: "/charitable-trust", label: "Our Charitable Trust" },
-  { href: "/contact", label: "Contact" },
 ] as const;
 
+/** Header CTA, rendered as a button beside the nav (not a nav link). */
+export const CONTACT_CTA = { href: "/contact", label: "Contact" } as const;
+
 export const FOOTER_NAV = [
+  { href: "/news", label: "News & Stories" },
+  { href: "/whats-on", label: "What's On" },
+  { href: "/charitable-trust", label: "Our Charitable Trust" },
   { href: "/privacy", label: "Privacy" },
   { href: "/cookies", label: "Cookies" },
   { href: "/accessibility", label: "Accessibility" },

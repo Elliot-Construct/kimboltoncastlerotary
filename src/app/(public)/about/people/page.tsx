@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { getPeople } from "@/lib/content/access";
@@ -20,6 +22,15 @@ export default async function PeoplePage() {
 
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/about", label: "About Us" },
+            { label: "Our people" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Our people"
         lede="The officers and members who keep the club working. Profiles are published only with consent."
@@ -47,6 +58,14 @@ export default async function PeoplePage() {
           </Link>
           .
         </p>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/about/rotary", label: "What is Rotary?" },
+          { href: "/about/meetings", label: "Meetings and visits" },
+          { href: "/get-involved", label: "Get involved" },
+        ]}
+      />
       </div>
     </>
   );

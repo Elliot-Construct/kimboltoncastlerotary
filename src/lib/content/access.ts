@@ -44,6 +44,16 @@ export interface SiteSettings {
   featuredProjectSlugs: string[];
   featuredNewsSlugs: string[];
   featuredEventSlugs: string[];
+  /** Verified, dated impact figure for the homepage (NumberFlow). */
+  impact: {
+    value: number;
+    prefix: string;
+    suffix: string;
+    year: string;
+    label: string;
+    source: string;
+  };
+  heroImage: { src: string; alt: string; caption: string; credit: string };
 }
 
 /** Default settings: club identity facts from site.ts, no CMS overrides. */
@@ -57,6 +67,21 @@ export function defaultSiteSettings(): SiteSettings {
     featuredProjectSlugs: [],
     featuredNewsSlugs: [],
     featuredEventSlugs: [],
+    impact: {
+      value: 30,
+      prefix: "£",
+      suffix: "k+",
+      year: "2026",
+      label: "raised for local young people's causes by the Country Fayre",
+      source: "Kimbolton Country Fayre, official site",
+    },
+    heroImage: {
+      src: "/images/rotary/kimbolton-castle-fayre.webp",
+      alt:
+        "Kimbolton Castle's yellow-brick portico and balustraded roof rise above a sunny fayre field of white-canopy stalls and crowds, framed by trees",
+      caption: "The Country Fayre beneath Kimbolton Castle",
+      credit: "Photo: KCRC archive",
+    },
   };
 }
 
@@ -407,6 +432,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       featuredProjectSlugs: strArray(global.featuredProjectSlugs),
       featuredNewsSlugs: strArray(global.featuredNewsSlugs),
       featuredEventSlugs: strArray(global.featuredEventSlugs),
+      impact: defaults.impact,
+      heroImage: defaults.heroImage,
     };
   } catch {
     return defaults;

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import { submitRequestSupport } from "@/lib/forms/actions";
@@ -12,6 +14,15 @@ export const metadata: Metadata = {
 export default function RequestSupportPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/get-involved", label: "Get Involved" },
+            { label: "Request support" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Request support"
         lede="Are you a village hall, school group, sports club or local cause? Tell us what you need."
@@ -49,6 +60,14 @@ export default function RequestSupportPage() {
             />
           </div>
         </section>
+      <RelatedLinks
+        title="Other ways in"
+        links={[
+          { href: "/get-involved/support", label: "Support our work" },
+          { href: "/get-involved/volunteer", label: "Volunteer" },
+          { href: "/get-involved", label: "All ways to get involved" },
+        ]}
+      />
       </div>
     </>
   );

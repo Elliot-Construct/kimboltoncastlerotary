@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { TRUST_REPORTS } from "@/lib/content/data";
@@ -13,6 +15,15 @@ export const metadata: Metadata = {
 export default function ReportsPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/charitable-trust", label: "Our Charitable Trust" },
+            { label: "Trust reports" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Trust reports"
         lede="Annual reports and accounts, published when trustees approve them."
@@ -51,6 +62,13 @@ export default function ReportsPage() {
           Last checked: {formatDate("2026-12-13")}. Reports are accessible
           documents or HTML equivalents per the club&apos;s accessibility policy.
         </p>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/charitable-trust", label: "About the Trust" },
+          { href: "/our-work/impact", label: "Our impact" },
+        ]}
+      />
       </div>
     </>
   );

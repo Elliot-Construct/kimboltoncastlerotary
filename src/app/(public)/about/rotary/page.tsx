@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { EXTERNAL_LINKS } from "@/lib/content/site";
 
@@ -11,6 +13,15 @@ export const metadata: Metadata = {
 export default function AboutRotaryPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/about", label: "About Us" },
+            { label: "What is Rotary?" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="What is Rotary?"
         lede="Rotary is a global network of neighbours who serve their communities and the world."
@@ -57,6 +68,14 @@ export default function AboutRotaryPage() {
             </li>
           </ul>
         </section>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/about/people", label: "Our people" },
+          { href: "/about/meetings", label: "Meetings and visits" },
+          { href: "/about", label: "About the club" },
+        ]}
+      />
       </div>
     </>
   );

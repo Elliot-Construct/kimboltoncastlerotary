@@ -2,28 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { getPublicEvents } from "@/lib/content/access";
-import { EVENTS, getEvent } from "@/lib/content/data";
+import { EVENTS } from "@/lib/content/data";
 import { formatDate } from "@/lib/format";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-/**
- * W5E §12.3: canonical /whats-on/[slug] resolved from the CMS (published,
- * public events); the static registry remains the degraded fallback.
- */
-export async function generateStaticParams() {
-  const events = await getPublicEvents({ limit: 200 });
-  const slugs = new Set(events.map((e) => e.slug));
-  for (const event of EVENTS) slugs.add(event.slug);
-  return [...slugs].map((slug) => ({ slug }));
+export function generateStaticParams() {
+  return EVENTS.map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const event = (await getPublicEvents({ limit: 200 })).find((e) => e.slug === slug) ?? getEvent(slug);
+  const event = (await getPublicEvents()).find((e) => e.slug === slug);
   return {
     title: event?.title ?? "Event",
     description: event?.description,
@@ -32,18 +27,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { slug } = await params;
-  const cmsEvent =
-    (await getPublicEvents({ limit: 200 })).find((e) => e.slug === slug) ?? null;
-  const event = cmsEvent ?? getEvent(slug);
+  const all = await getPublicEvents();
+  const event = all.find((e) => e.slug === slug);
   if (!event) notFound();
+
+  const related = all.filter((e) => e.slug !== slug).slice(0, 3);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/whats-on" className="hover:underline">
-          ← What&apos;s On
-        </Link>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/news-and-events", label: "News & Events" },
+          { href: "/whats-on", label: "What's On" },
+          { label: event.title },
+        ]}
+      />
       <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
         {event.title}
       </h1>
@@ -88,6 +87,17 @@ export default async function EventPage({ params }: Props) {
           <Link href="/contact">Ask about this event</Link>
         </Button>
       </div>
+
+      <RelatedLinks
+        title="Other events"
+        links={[
+          ...related.map((e) => ({
+            href: `/whats-on/${e.slug}`,
+            label: e.title,
+          })),
+          { href: "/whats-on", label: "Full calendar" },
+        ]}
+      />
     </article>
   );
 }
