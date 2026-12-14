@@ -29,6 +29,8 @@ export function PhotoTile({
   credit,
   className = "",
   span,
+  gridArea,
+  imageAspect,
   aspect = "16/9",
   focal,
   focalSm,
@@ -45,6 +47,10 @@ export function PhotoTile({
   credit?: string;
   className?: string;
   span?: "wide" | "tall" | "full";
+  /** Explicit grid area name when parent BentoGrid uses layout="areas". */
+  gridArea?: string;
+  /** Overrides the aspect class, e.g. "fill" for feature cells. */
+  imageAspect?: string;
   /** Crop ratio for the photo area; pick per photograph, not by habit. */
   aspect?: "16/9" | "4/3" | "1/1" | "3/4" | "21/9";
   /** object-position from the sm breakpoint up, e.g. "50% 30%". */
@@ -57,11 +63,13 @@ export function PhotoTile({
   const focalStyle = {
     "--focal": focal,
     "--focal-sm": focalSm,
+    gridArea,
   } as CSSProperties;
   return (
     <Link
       href={href}
       data-span={span}
+      style={gridArea ? { gridArea } : undefined}
       data-creative="photo-tile"
       onMouseEnter={() => setActive(true)}
       onMouseLeave={() => setActive(false)}
@@ -78,11 +86,12 @@ export function PhotoTile({
       <div
         className={cn(
           "relative w-full overflow-hidden bg-muted",
-          aspect === "16/9" && "aspect-[16/9]",
-          aspect === "4/3" && "aspect-[4/3]",
-          aspect === "1/1" && "aspect-square",
-          aspect === "3/4" && "aspect-[3/4]",
-          aspect === "21/9" && "aspect-[21/9]",
+          imageAspect === "fill" ? "h-full min-h-0 flex-1" : undefined,
+          imageAspect !== "fill" && aspect === "16/9" && "aspect-[16/9]",
+          imageAspect !== "fill" && aspect === "4/3" && "aspect-[4/3]",
+          imageAspect !== "fill" && aspect === "1/1" && "aspect-square",
+          imageAspect !== "fill" && aspect === "3/4" && "aspect-[3/4]",
+          imageAspect !== "fill" && aspect === "21/9" && "aspect-[21/9]",
         )}
       >
         <Image
