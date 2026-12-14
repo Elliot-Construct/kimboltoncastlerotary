@@ -7,6 +7,7 @@ export { FocusCard } from "./focus-cards";
 export { ExpandableCard } from "./expandable-cards";
 export { BlurFade } from "./blur-fade";
 export { AnimatedBeam } from "./animated-beam";
+export { RotaryNetwork } from "./rotary-network";
 export { AnimatedList } from "./animated-list";
 export { DottedMap } from "./dotted-map";
 export { Globe } from "./globe";

@@ -76,10 +76,13 @@ export function defaultSiteSettings(): SiteSettings {
       source: "Kimbolton Country Fayre, official site",
     },
     heroImage: {
-      src: "/images/rotary/kimbolton-castle-fayre.webp",
-      alt:
-        "Kimbolton Castle's yellow-brick portico and balustraded roof rise above a sunny fayre field of white-canopy stalls and crowds, framed by trees",
-      caption: "The Country Fayre beneath Kimbolton Castle",
+      // W6C art direction (§5.3): club identity photograph — five members
+      // in branded KCRC vests at a community event — at full hero
+      // resolution. The previous default (kimbolton-castle-fayre.webp) was
+      // 637×283 and read as another Country Fayre advertisement.
+      src: "/images/rotary/fayre-volunteers.jpg",
+      alt: "Five smiling club volunteers in bright yellow high-visibility vests, the nearest branded 'Rotary Club of Kimbolton Castle', stand on a grassy park site marked with pink course tape",
+      caption: "Club volunteers at a community event",
       credit: "Photo: KCRC archive",
     },
   };

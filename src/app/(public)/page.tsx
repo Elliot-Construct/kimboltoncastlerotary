@@ -3,10 +3,11 @@ import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { EventCard, ProjectCard } from "@/components/sections/cards";
 import { PhotoTile } from "@/components/sections/photo-tile";
+import { ConditionalSection } from "@/components/sections/conditional-section";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { HeroParallax } from "@/components/creative/hero-parallax";
 import { NumberFlow } from "@/components/creative/number-flow";
-import { AnimatedBeam } from "@/components/creative/animated-beam";
+import { RotaryNetwork } from "@/components/creative/rotary-network";
 import { Carousel } from "@/components/creative/carousel";
 import { AREAS_OF_WORK, EXTERNAL_LINKS } from "@/lib/content/site";
 import {
@@ -45,6 +46,18 @@ const AREA_IMAGE: Record<string, { src: string; alt: string; caption: string }> 
   },
 };
 
+/**
+ * Explicit bento grid areas per W6 brief §6.1: community is the large
+ * feature (left half across two rows), youth the wide top-right feature,
+ * environment and international the two supporting cards below it.
+ */
+const AREA_GRID: Record<string, string> = {
+  community: "community",
+  youth: "youth",
+  environment: "environment",
+  international: "international",
+};
+
 /** Club-life photographs for the Embla carousel (asset register captions). */
 const CLUB_LIFE_SLIDES = [
   {
@@ -75,11 +88,12 @@ const CLUB_LIFE_SLIDES = [
 ];
 
 /**
- * Homepage per the W5 brief §8: photography-led hero, editorial intro,
- * four-area bento, verified impact (NumberFlow, £30k+ 2026 only), featured
- * projects, Country Fayre feature, Rotary Beyond Kimbolton (Animated Beam),
- * upcoming events, club-life Embla carousel and membership invitation.
- * All motion is gated on prefers-reduced-motion by the creative components.
+ * Homepage per W6C art direction (brief §5, §6, §11, §14, §16):
+ * full-region hero overlay architecture with an editorial headline and
+ * gold-accented CTAs, explicit-area bento, asymmetric verified impact,
+ * Country Fayre feature, the Rotary Beyond Kimbolton network graphic,
+ * events/news, club life and a membership invitation. Empty sections are
+ * handled with ConditionalSection; all motion honours prefers-reduced-motion.
  */
 export default async function HomePage() {
   await connection();
@@ -102,64 +116,131 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. Photography-led hero */}
+      {/* 1. Hero — full-region overlay architecture (§5.1): image layer,
+          full-width directional gradient, constrained foreground content. */}
       <HeroParallax
         src={settings.heroImage.src}
         alt={settings.heroImage.alt}
+        imageClassName="kcrc-hero-enter-image"
         className="min-h-[var(--hero-min-height)] bg-deep-navy text-ivory"
+        overlay={
+          <>
+            {/* Full-width directional gradient: deep navy rising from the
+                bottom edge, fading out before the photographic subjects. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-deep-navy/95 via-deep-navy/65 to-transparent" />
+            {/* Soft left wash so the headline column keeps AA contrast
+                without a rectangular panel edge. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-deep-navy/55 via-transparent to-transparent" />
+          </>
+        }
       >
-        <div className="mx-auto max-w-6xl bg-gradient-to-t from-deep-navy/90 via-deep-navy/70 to-deep-navy/30 px-4 py-20 sm:py-28">
-          <h1 className="font-heading text-hero font-bold">
-            {settings.tagline}
-          </h1>
-          <p className="mt-4 max-w-prose text-lg text-ivory/90">
-            Kimbolton Castle Rotary Club is a community of neighbours serving
-            Kimbolton and beyond — local projects, young people, the
-            environment and international aid, all funded by our work and the
-            annual Country Fayre.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/about/meetings">Come and meet us</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-ivory/40 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
+        <div className="mx-auto flex min-h-[var(--hero-min-height)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:pb-16">
+          <div className="max-w-3xl">
+            <p
+              className="kcrc-hero-enter-text text-xs font-semibold uppercase tracking-[0.22em] text-brand-gold sm:text-sm"
+              style={{ animationDelay: "80ms" }}
             >
-              <Link href="/our-work">Discover our work</Link>
-            </Button>
+              Service above self
+            </p>
+            {/* Intentional line breaks and controlled width (§5.2); the two
+                lines are SITE_TAGLINE split for composition. */}
+            <h1
+              className="kcrc-hero-enter-text mt-3 font-heading text-hero font-bold"
+              style={{ animationDelay: "160ms" }}
+            >
+              Rooted in Kimbolton.
+              <br />
+              Reaching beyond.
+            </h1>
+            <p
+              className="kcrc-hero-enter-text mt-4 max-w-prose text-lg text-ivory/90"
+              style={{ animationDelay: "240ms" }}
+            >
+              Local people, working together to make a difference in our
+              community and beyond.
+            </p>
+            <div
+              className="kcrc-hero-enter-text mt-8 flex flex-wrap gap-3"
+              style={{ animationDelay: "320ms" }}
+            >
+              <Button
+                asChild
+                size="lg"
+                className="bg-brand-gold text-deep-navy hover:bg-[#e79c14] hover:text-deep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold"
+              >
+                <Link href="/about/meetings">Come and meet us</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-ivory/40 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
+              >
+                <Link href="/our-work">Discover our work</Link>
+              </Button>
+            </div>
+            <p
+              className="kcrc-hero-enter-text mt-5 text-xs text-ivory/70"
+              style={{ animationDelay: "400ms" }}
+            >
+              {settings.heroImage.caption}. {settings.heroImage.credit}.
+            </p>
           </div>
-          <p className="mt-4 text-xs text-ivory/70">
-            {settings.heroImage.caption}. {settings.heroImage.credit}.
-          </p>
         </div>
       </HeroParallax>
 
-      {/* 2. Editorial intro */}
+      {/* 2. Editorial introduction — asymmetric two-column composition. */}
       <section
         aria-labelledby="intro-heading"
-        className="mx-auto max-w-6xl px-4 py-12"
+        className="mx-auto max-w-6xl px-4 py-12 sm:py-16"
       >
-        <h2
-          id="intro-heading"
-          className="font-heading text-section font-bold text-deep-navy"
-        >
-          A Rotary club that stays close to home
-        </h2>
-        <p className="mt-3 max-w-prose text-charcoal">
-          We meet in Kimbolton, work in Kimbolton, and reach outward from
-          here: from the River Kym to RYLA, from End Plastic Soup to Zambia.
-          Our charitable trust runs the Country Fayre, and every pound of net
-          proceeds stays close to the causes that need it.
-        </p>
+        <div className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
+          <div>
+            <h2
+              id="intro-heading"
+              className="font-heading text-section font-bold text-deep-navy"
+            >
+              A Rotary club that stays close to home
+            </h2>
+            <p className="mt-3 max-w-prose text-charcoal">
+              We meet in Kimbolton, work in Kimbolton, and reach outward from
+              here: from the River Kym to RYLA, from End Plastic Soup to
+              Zambia. Our charitable trust runs the Country Fayre, and every
+              pound of net proceeds stays close to the causes that need it.
+            </p>
+          </div>
+          <aside
+            aria-label="How the club works"
+            className="self-start rounded-xl border border-border bg-card p-6"
+          >
+            <h3 className="font-heading text-card font-semibold text-deep-navy">
+              How we work
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm text-charcoal">
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
+                Thursday-evening meetings at two village venues — visitors
+                welcome, no cost or obligation.
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
+                Projects run by members and volunteers, from pond
+                restoration to youth awards.
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
+                The Charitable Trust funds local causes from Country Fayre
+                proceeds.
+              </li>
+            </ul>
+          </aside>
+        </div>
       </section>
 
-      {/* 3. Four areas of work — photographic bento */}
+      {/* 3. Four areas of work — explicit-area bento (§6.1). */}
       <section
         aria-labelledby="areas-heading"
-        className="mx-auto max-w-6xl px-4 pb-12"
+        className="mx-auto max-w-6xl px-4 pb-12 sm:pb-16"
       >
         <h2
           id="areas-heading"
@@ -167,107 +248,152 @@ export default async function HomePage() {
         >
           Our work in four areas
         </h2>
-        <BentoGrid className="mt-6">
+        <BentoGrid layout="areas" className="mt-6">
           {AREAS_OF_WORK.map((area) => {
             const image = AREA_IMAGE[area.slug]!;
+            const feature = area.slug === "community";
             return (
               <PhotoTile
                 key={area.slug}
                 href={`/our-work/${area.slug}`}
+                gridArea={AREA_GRID[area.slug]}
                 src={image.src}
                 alt={image.alt}
                 title={area.title}
                 where={
                   area.slug === "international"
-                    ? "Zambia · disaster relief worldwide"
+                    ? "Zambia · worldwide"
                     : "Kimbolton and neighbours"
                 }
                 why={area.blurb}
                 what={`Explore ${area.title.toLowerCase()} work →`}
                 caption={image.caption}
                 credit="KCRC archive"
+                imageAspect={feature ? "fill" : "aspect-[16/9]"}
+                sizes={
+                  feature
+                    ? "(max-width: 1024px) 100vw, 50vw"
+                    : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                }
               />
             );
           })}
         </BentoGrid>
       </section>
 
-      {/* 4. Charitable impact — verified, dated figure only */}
+      {/* 4. Charitable impact — asymmetric editorial treatment of the
+          verified, dated figure (NumberFlow). */}
       <section
         aria-labelledby="impact-heading"
         className="border-y border-border bg-card"
       >
-        <div className="mx-auto max-w-6xl px-4 py-12">
-          <h2
-            id="impact-heading"
-            className="font-heading text-section font-bold text-deep-navy"
-          >
-            Charitable impact
-          </h2>
-          <p className="mt-6 font-heading text-page-title font-bold text-brand-navy">
-            <NumberFlow
-              value={settings.impact.value}
-              prefix={settings.impact.prefix}
-              suffix={settings.impact.suffix}
-            />{" "}
-            <span className="text-2xl font-semibold text-charcoal">
-              in {settings.impact.year}
-            </span>
-          </p>
-          <p className="mt-3 max-w-prose text-charcoal">
-            {settings.impact.label.charAt(0).toUpperCase() +
-              settings.impact.label.slice(1)}{" "}
-            ({settings.impact.source}). Verified, dated figures for club and
-            trust projects are published as trustees approve them — we
-            don&apos;t publish numbers we can&apos;t stand behind.
-          </p>
-          <p className="mt-4">
-            <Link
-              href="/our-work/impact"
-              className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12">
+          <div>
+            <h2
+              id="impact-heading"
+              className="font-heading text-section font-bold text-deep-navy"
             >
-              See our impact →
-            </Link>
-          </p>
+              Charitable impact
+            </h2>
+            <p className="mt-6 font-heading text-page-title font-bold text-brand-navy">
+              <NumberFlow
+                value={settings.impact.value}
+                prefix={settings.impact.prefix}
+                suffix={settings.impact.suffix}
+              />{" "}
+              <span className="text-2xl font-semibold text-charcoal">
+                in {settings.impact.year}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="max-w-prose text-charcoal">
+              {settings.impact.label.charAt(0).toUpperCase() +
+                settings.impact.label.slice(1)}{" "}
+              ({settings.impact.source}). Verified, dated figures for club
+              and trust projects are published as trustees approve them — we
+              don&apos;t publish numbers we can&apos;t stand behind.
+            </p>
+            <p className="mt-4">
+              <Link
+                href="/our-work/impact"
+                className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+              >
+                See our impact →
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* 5. Featured projects */}
-      <section
-        aria-labelledby="featured-heading"
-        className="mx-auto max-w-6xl px-4 py-12"
+      {/* 5. Featured projects — hidden with a curated fallback when empty
+          (§14), never a heading over an empty area. */}
+      <ConditionalSection
+        show={featured.length > 0}
+        fallback={
+          <section
+            aria-labelledby="featured-heading"
+            className="mx-auto max-w-6xl px-4 py-12"
+          >
+            <h2
+              id="featured-heading"
+              className="font-heading text-section font-bold text-deep-navy"
+            >
+              Featured projects
+            </h2>
+            <p className="mt-3 max-w-prose text-charcoal">
+              Project stories are being prepared for publication. Meanwhile,
+              browse everything the club and trust are working on:{" "}
+              <Link
+                href="/our-work"
+                className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy"
+              >
+                our work in full →
+              </Link>
+            </p>
+          </section>
+        }
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2
-            id="featured-heading"
-            className="font-heading text-section font-bold text-deep-navy"
-          >
-            Featured projects
-          </h2>
-          <Link
-            href="/our-work"
-            className="text-sm font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
-          >
-            All our work →
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
-      </section>
+        <section
+          aria-labelledby="featured-heading"
+          className="mx-auto max-w-6xl px-4 py-12"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2
+              id="featured-heading"
+              className="font-heading text-section font-bold text-deep-navy"
+            >
+              Featured projects
+            </h2>
+            <Link
+              href="/our-work"
+              className="text-sm font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+            >
+              All our work →
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
+        </section>
+      </ConditionalSection>
 
-      {/* 6. Country Fayre feature */}
+      {/* 6. Country Fayre feature — editorial two-column with the trust's
+          flagship event photograph. */}
       <section
         aria-labelledby="fayre-heading"
         className="border-y border-border bg-accent/15"
       >
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-2 lg:items-center">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-navy">
+              Our charitable trust&apos;s flagship event
+            </p>
             <h2
               id="fayre-heading"
-              className="font-heading text-section font-bold text-deep-navy"
+              className="mt-2 font-heading text-section font-bold text-deep-navy"
             >
               The Country Fayre
             </h2>
@@ -292,21 +418,26 @@ export default async function HomePage() {
               </Button>
             </div>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+          <figure className="kcrc-image relative aspect-[4/3] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/rotary/country-fayre-classic-cars.jpg"
               alt="A smiling man in a bowler hat, waistcoat and cravat poses beside a maroon 1920s Rolls-Royce with chrome grille at an outdoor classic car show"
               className="h-full w-full object-cover"
             />
-          </div>
+            <figcaption className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-deep-navy/90 to-transparent p-3 text-xs text-ivory">
+              A classic at the Fayre beneath Kimbolton Castle. Photo: KCRC
+              archive.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* 7. Rotary Beyond Kimbolton — animated beam connector */}
+      {/* 7. Rotary Beyond Kimbolton — comprehensible network graphic (§11):
+          nodes, labels and connectors are static; only a slow beam moves. */}
       <section
         aria-labelledby="beyond-heading"
-        className="mx-auto max-w-6xl px-4 py-12"
+        className="mx-auto max-w-6xl px-4 py-12 sm:py-16"
       >
         <h2
           id="beyond-heading"
@@ -319,8 +450,8 @@ export default async function HomePage() {
           District 1070 — part of Rotary Great Britain &amp; Ireland and
           Rotary International. Local work, national network, global reach.
         </p>
-        <AnimatedBeam className="mt-6 h-4 w-full" />
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <RotaryNetwork className="mt-8" />
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <li>
             <a
               href={EXTERNAL_LINKS.district1070}
@@ -428,6 +559,10 @@ export default async function HomePage() {
         >
           Club life
         </h2>
+        <p className="mt-3 max-w-prose text-charcoal">
+          Quizzes, Burns Night, charter dinners and Fayre shifts — the
+          seasons of the club, photographed by its members.
+        </p>
         <Carousel
           className="mt-6"
           label="Club life photographs"
@@ -450,36 +585,50 @@ export default async function HomePage() {
         />
       </section>
 
-      {/* 10. Membership invitation */}
+      {/* 10. Membership invitation — navy band with a club photograph. */}
       <section
         aria-labelledby="join-heading"
         className="border-t border-border bg-deep-navy text-ivory"
       >
-        <div className="mx-auto max-w-6xl px-4 py-12">
-          <h2
-            id="join-heading"
-            className="font-heading text-section font-bold"
-          >
-            Members and volunteers
-          </h2>
-          <p className="mt-3 max-w-prose text-ivory/90">
-            Rotarians plant crocus bulbs, dig ponds, run quizzes and welcome
-            strangers. You don&apos;t need a suit or a schedule — bring a
-            couple of hours and a willingness to help. Everyone is welcome at
-            our meetings.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild>
-              <Link href="/get-involved">Get involved</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-ivory/40 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12">
+          <div>
+            <h2
+              id="join-heading"
+              className="font-heading text-section font-bold"
             >
-              <Link href="/contact">Contact us</Link>
-            </Button>
+              Members and volunteers
+            </h2>
+            <p className="mt-3 max-w-prose text-ivory/90">
+              Rotarians plant crocus bulbs, dig ponds, run quizzes and
+              welcome strangers. You don&apos;t need a suit or a schedule —
+              bring a couple of hours and a willingness to help. Everyone is
+              welcome at our meetings.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button asChild>
+                <Link href="/get-involved">Get involved</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-ivory/40 bg-transparent text-ivory hover:bg-ivory/10 hover:text-ivory"
+              >
+                <Link href="/contact">Contact us</Link>
+              </Button>
+            </div>
           </div>
+          <figure className="kcrc-image overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/rotary/sam-and-joy-18-sept-2025.jpg"
+              alt="Two club members, a man in a grey tweed blazer and a woman in a black sweater, smiling together in front of a village pub bar"
+              className="aspect-[4/3] w-full object-cover object-top"
+            />
+            <figcaption className="bg-deep-navy p-3 text-xs text-ivory/70">
+              Club members Sam and Joy at a gathering in September 2025.
+              Photo: KCRC archive.
+            </figcaption>
+          </figure>
         </div>
       </section>
     </>
