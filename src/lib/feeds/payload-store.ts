@@ -179,6 +179,7 @@ export class PayloadFeedStore implements FeedStore {
       limit: 1,
     });
     const data = {
+      source: sourceId,
       feedSource: entry.source,
       externalId,
       canonicalUrl: entry.url,
@@ -222,6 +223,7 @@ export class PayloadFeedStore implements FeedStore {
     });
     const data = {
       title: entry.title,
+      summary: entry.summary ?? entry.title,
       feedSource: entry.source,
       externalId,
       startDate: entry.startAt,

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { NewsCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
 import { newsBySource, type NewsItem } from "@/lib/content/data";
+import { getFeedStore } from "@/jobs/feed-sync";
 
 export const metadata: Metadata = {
   title: "News & Stories",
@@ -22,6 +23,65 @@ const SOURCES: { value: NewsItem["source"] | "all"; label: string }[] = [
   { value: "gbi", label: "GB&I" },
   { value: "international", label: "International" },
 ];
+
+/** Feed source id → hub source bucket. */
+const FEED_SOURCE_BUCKET: Record<string, NewsItem["source"]> = {
+  "rotary-international": "international",
+  "rotary-gbi": "gbi",
+};
+
+/** First-party news from the CMS, local-first. */
+async function clubNewsFromCms(): Promise<NewsItem[]> {
+  try {
+    const { getPayload } = await import("payload");
+    const { default: config } = await import("@/payload/payload.config");
+    const payload = await getPayload({ config });
+    const { docs } = await payload.find({
+      collection: "news",
+      where: { status: { equals: "published" } },
+      sort: "-publishedDate",
+      limit: 50,
+      depth: 0,
+    });
+    return docs.map((doc) => ({
+      slug: String(doc.slug ?? doc.id),
+      title: String(doc.title ?? ""),
+      summary: String(doc.summary ?? ""),
+      source: "club" as const,
+      sourceLabel: "Club",
+      publishedAt: String(doc.publishedDate ?? doc.createdAt ?? ""),
+      url: `/news/${String(doc.slug ?? doc.id)}`,
+    }));
+  } catch {
+    return []; // CMS unreachable: static club news still renders.
+  }
+}
+
+/** External headlines from the durable feed store. */
+async function externalNews(): Promise<NewsItem[]> {
+  try {
+    const store = getFeedStore();
+    const entries = await store.listAll();
+    return entries
+      .filter((e) => e.entry.kind === "news")
+      .map((e): NewsItem | null => {
+        const bucket = FEED_SOURCE_BUCKET[e.entry.source];
+        if (!bucket) return null;
+        return {
+          slug: e.entry.externalId ?? e.entry.url,
+          title: e.entry.title,
+          summary: e.entry.summary ?? "",
+          source: bucket,
+          sourceLabel: bucket,
+          publishedAt: e.entry.publishedAt,
+          url: e.entry.url,
+        };
+      })
+      .filter((n): n is NewsItem => n !== null);
+  } catch {
+    return []; // Feed store cold: external section simply empty.
+  }
+}
 
 export default async function NewsPage({ searchParams }: Props) {
   return (
@@ -42,7 +102,24 @@ async function NewsHub({ searchParams }: Props) {
   const source = SOURCES.some((s) => s.value === params.source)
     ? (params.source as NewsItem["source"] | "all")
     : "all";
-  const items = newsBySource(source);
+
+  const [staticItems, cmsItems, feedItems] = await Promise.all([
+    Promise.resolve(newsBySource("all")),
+    clubNewsFromCms(),
+    externalNews(),
+  ]);
+
+  // Local-first: club stories (static + CMS) ahead of external headlines.
+  const club = [...staticItems, ...cmsItems].filter(
+    (n, i, arr) => arr.findIndex((m) => m.slug === n.slug) === i,
+  );
+  const external = feedItems.filter(
+    (n, i, arr) => arr.findIndex((m) => m.slug === n.slug) === i,
+  );
+  const items =
+    source === "all"
+      ? [...club, ...external]
+      : [...club, ...external].filter((n) => n.source === source);
 
   return (
     <>
