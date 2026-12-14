@@ -3,6 +3,10 @@ services:
     build:
       context: .
       target: production
+      args:
+        # Build-time config collection (payload.config.ts) needs these present.
+        DATABASE_URL: postgres://postgres:***@db:5432/kcr_dev
+        PAYLOAD_SECRET: dev-only-payload-secret
     ports:
       - "3000:3000"
     environment:
