@@ -238,6 +238,17 @@
   }
 }
 
+/* Per-image focal points (W6 brief §7.2): --focal-sm applies below the sm
+   breakpoint, --focal from sm up. Set inline on the image element. */
+.kcrc-focal {
+  object-position: var(--focal-sm, var(--focal, 50% 50%));
+}
+@media (min-width: 640px) {
+  .kcrc-focal {
+    object-position: var(--focal, 50% 50%);
+  }
+}
+
 /* Image treatment utility: rounded, shadowed photography per asset register */
 @layer components {
   .kcrc-image {
