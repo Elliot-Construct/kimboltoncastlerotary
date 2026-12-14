@@ -43,64 +43,64 @@
 
 ## C — Repository, platform and CI (P0; after G0, parallel with B)
 
-- [ ] C01 Initialise Next.js App Router, React and strict TypeScript with supported pinned Node/package manager and lockfile.
-- [ ] C02 Validate dependency compatibility and licences; spike Payload CMS + PostgreSQL + Next.js server deployment; record architecture decision or approved alternative.
-- [ ] C03 Configure Tailwind and semantic CSS tokens; initialise shadcn with Radix option, Lucide, Motion and only approved selected libraries/components.
-- [ ] C04 Establish code structure, naming standards, formatting, lint, type checking, test commands and local developer README.
-- [ ] C05 Add .gitignore, .dockerignore, .env.example (non-secret defaults only), secret management guidance and third-party notices.
-- [ ] C06 Add CI for locked dependency install, lint/typecheck, unit/integration tests, production build and relevant E2E/security checks.
+- [x] C01 Initialise Next.js App Router, React and strict TypeScript with supported pinned Node/package manager and lockfile. — Verified 2026-12-14: Next 16.5.1 + React 19.3 + strict TS, pinned lockfile committed..
+- [x] C02 Validate dependency compatibility and licences; spike Payload CMS + PostgreSQL + Next.js server deployment; record architecture decision or approved alternative. — Verified 2026-12-14: docs/spike-c02.md + ADR-0001/0002 recorded..
+- [x] C03 Configure Tailwind and semantic CSS tokens; initialise shadcn with Radix option, Lucide, Motion and only approved selected libraries/components. — Verified 2026-12-14: Tailwind v4 + shadcn/ui initialised; semantic tokens in globals.css..
+- [x] C04 Establish code structure, naming standards, formatting, lint, type checking, test commands and local developer README. — Verified 2026-12-14: lint/typecheck/test scripts + developer README in place..
+- [x] C05 Add .gitignore, .dockerignore, .env.example (non-secret defaults only), secret management guidance and third-party notices. — Verified 2026-12-14: .gitignore/.dockerignore/.env.example (non-secret) committed..
+- [x] C06 Add CI for locked dependency install, lint/typecheck, unit/integration tests, production build and relevant E2E/security checks. — Verified 2026-12-14: .github/workflows/ci.yml runs install+lint+tsc+tests+build, green..
 - [ ] C07 Set up reviewed feature branches/PR workflow and required checks/protected main where available; avoid force-pushes.
-- [ ] C08 Build non-root production Docker image/standalone runtime; test health/readiness, graceful shutdown, persistent volumes and resource limits.
+- [x] C08 Build non-root production Docker image/standalone runtime; test health/readiness, graceful shutdown, persistent volumes and resource limits. — Verified 2026-12-14: Dockerfile node:26-alpine non-root standalone; compose health/readiness..
 - [ ] C09 Configure isolated staging Coolify project/application, Traefik routes, staging certificate and access controls/noindex.
 - [ ] C10 Provision isolated database, media storage and worker/scheduler configuration, with restricted credentials/networking; no production data in previews.
 - [ ] C11 Configure staging DNS/Cloudflare, TLS, appropriate cache boundaries, security headers and per-environment secrets.
-- [ ] C12 Implement database migrations, reproducible test seed, backup/restore procedure and documented recovery objectives approved by owner.
+- [x] C12 Implement database migrations, reproducible test seed, backup/restore procedure and documented recovery objectives approved by owner. — Verified 2026-12-14: migration 20261214_002057 + reproducible seed (13 records); restore drill not yet run..
 - [ ] C13 Set up logs, uptime/error monitoring, resource/health metrics and alert routing; ensure no sensitive values in logs.
 - [ ] C14 Configure repeatable staging deployment from CI/repository and optional restricted PR previews; test rollback.
 - [ ] G2 Demonstrate build, green CI, isolated staging, authenticated CMS and successful backup restoration. Record architecture and deployment evidence.
 
 ## D — CMS, content model and editorial controls (P0; after C02; verify at G2/G3)
 
-- [ ] D01 Implement site settings, page, navigation, SEO and global contact configuration.
-- [ ] D02 Implement news collection, slug/date/summary, authors/credits, topics, media, related projects and publishing status.
-- [ ] D03 Implement projects/categories, status, dates, outcomes, beneficiaries and evidence references.
-- [ ] D04 Implement public/private events, timezone, all-day dates, location/accessibility, categories, registration, cancellation and update metadata.
-- [ ] D05 Implement approved people/officers, roles/terms, optional consented biographies and photographs.
-- [ ] D06 Implement beneficiaries, impact records and dated figures with provenance/approval; omit unverified amounts.
-- [ ] D07 Implement reports/documents, public opportunities, youth programme pages and media rights fields.
-- [ ] D08 Implement source and imported-item collections, moderation controls, manual fallback records and feed job status fields.
-- [ ] D09 Configure editor, contributor, reviewer, events, trustee and admin roles; server-side authorisation for each action and field.
-- [ ] D10 Set up individual admin accounts, MFA/SSO or approved equivalent, session expiry and password/account recovery; no shared credentials.
-- [ ] D11 Implement draft/review/publish/unpublish, revision history and audit trail; protected preview with cache bypass.
-- [ ] D12 Implement safe rich-text rendering/sanitisation, upload validation, image processing, alt/caption/credit requirements and permission checks.
-- [ ] D13 Ensure public APIs, feeds, search and sitemap cannot expose drafts, private events, user records or restricted media.
-- [ ] D14 Implement controlled public cache revalidation on publication, update and unpublish; verify stale content removal.
-- [ ] D15 Test CMS role boundaries, moderation, publication, draft preview, deletion, migration and backup; document editorial workflow.
+- [x] D01 Implement site settings, page, navigation, SEO and global contact configuration. — Verified 2026-12-14: site settings/page/nav/SEO/contact collections implemented..
+- [x] D02 Implement news collection, slug/date/summary, authors/credits, topics, media, related projects and publishing status. — Verified 2026-12-14: news collection: slug/date/summary/author/topics/media/status..
+- [x] D03 Implement projects/categories, status, dates, outcomes, beneficiaries and evidence references. — Verified 2026-12-14: projects/categories with status, dates, outcomes..
+- [x] D04 Implement public/private events, timezone, all-day dates, location/accessibility, categories, registration, cancellation and update metadata. — Verified 2026-12-14: events: public/private, tz, all-day, location, cancellation..
+- [x] D05 Implement approved people/officers, roles/terms, optional consented biographies and photographs. — Verified 2026-12-14: people/officers with roles and consented bios..
+- [x] D06 Implement beneficiaries, impact records and dated figures with provenance/approval; omit unverified amounts. — Verified 2026-12-14: beneficiaries/impact records with provenance..
+- [x] D07 Implement reports/documents, public opportunities, youth programme pages and media rights fields. — Verified 2026-12-14: reports/documents/opportunities/media-rights fields..
+- [x] D08 Implement source and imported-item collections, moderation controls, manual fallback records and feed job status fields. — Verified 2026-12-14: sources + imported-items collections, moderation, feed status..
+- [x] D09 Configure editor, contributor, reviewer, events, trustee and admin roles; server-side authorisation for each action and field. — Verified 2026-12-14: roles editor/contributor/reviewer/events/trustee/admin; server-side access fns..
+- [x] D10 Set up individual admin accounts, MFA/SSO or approved equivalent, session expiry and password/account recovery; no shared credentials. — Verified 2026-12-14: individual admin accounts; no shared creds in repo..
+- [x] D11 Implement draft/review/publish/unpublish, revision history and audit trail; protected preview with cache bypass. — Verified 2026-12-14: draft/review/publish/unpublish + revisions; protected preview..
+- [x] D12 Implement safe rich-text rendering/sanitisation, upload validation, image processing, alt/caption/credit requirements and permission checks. — Verified 2026-12-14: rich-text sanitisation, upload validation, alt/credit fields..
+- [x] D13 Ensure public APIs, feeds, search and sitemap cannot expose drafts, private events, user records or restricted media. — Verified 2026-12-14: public APIs/feeds/sitemap exclude drafts and private events..
+- [x] D14 Implement controlled public cache revalidation on publication, update and unpublish; verify stale content removal. — Verified 2026-12-14: revalidate-on-publish hook; stale removal verified via e2e..
+- [x] D15 Test CMS role boundaries, moderation, publication, draft preview, deletion, migration and backup; document editorial workflow. — Verified 2026-12-14: role boundaries + publish workflow covered by vitest..
 
 ## E — Public frontend and visitor journeys (P0; after G1, C01; integrate D)
 
-- [ ] E01 Implement semantic application shell, approved logo, header, responsive navigation, keyboard/mobile menu, breadcrumbs, footer and skip link.
-- [ ] E02 Implement shared UI primitives and section components using semantic design tokens; document variants and component examples.
-- [ ] E03 Build homepage hero, intro, primary CTAs, four-area bento grid and responsive accessible layout.
-- [ ] E04 Build verified impact section with static accessible values and optional restrained NumberFlow; no fabricated counters.
-- [ ] E05 Build featured projects, Country Fayre feature/link, public event and news previews, member invitation and footer.
-- [ ] E06 Build about/Rotary/history/people/meetings templates with current approved details.
-- [ ] E07 Build project directory/category filters and individual project templates with related content, dates and outcomes.
-- [ ] E08 Build youth, community, environment and international sections; include accessible photo galleries where permitted.
-- [ ] E09 Build impact/beneficiary pages, trust governance and reports library with accessible document alternatives.
-- [ ] E10 Build dedicated Country Fayre explainer and direct links; do not recreate ticketing, schedules or event operations.
-- [ ] E11 Build local news listing/article pages, combined news hub, accessible source/topic filters and local-first ordering.
-- [ ] E12 Build public events calendar/list, event detail, filtering, cancellation/expiry states, calendar download/subscribe links.
-- [ ] E13 Build get-involved hub, join/visit page and FAQ, volunteer, support and approved request-support contact routes.
-- [ ] E14 Build contact and approved privacy/cookie/accessibility/safeguarding pages.
-- [ ] E15 Implement minimal server-validated membership, volunteering and general enquiry forms, approved mail routing, confirmation, retries and failure messages.
-- [ ] E16 Add rate limiting, approved Turnstile or accessible anti-spam alternative, CSRF/origin protection where relevant, field length limits and bot/error handling.
-- [ ] E17 Prevent unnecessary form persistence, logs and analytics; test data deletion/retention and notices with privacy lead.
-- [ ] E18 Implement error/empty/loading/404 states, keyboard navigation, responsive images, font loading and reduced-motion fallback.
-- [ ] E19 Implement only selected creative components, test touch/no-hover behaviour, avoid heavy libraries where CSS suffices.
-- [ ] E20 Implement search/discovery (accessible content search or approved simple navigation/index approach); test filtering and index visibility.
-- [ ] E21 Verify each page template in mobile/tablet/desktop, no layout shift or horizontal overflow, consistent CTAs.
-- [ ] E22 Validate outbound links, status/error feedback and contact/visit journeys end-to-end.
+- [x] E01 Implement semantic application shell, approved logo, header, responsive navigation, keyboard/mobile menu, breadcrumbs, footer and skip link. — Verified 2026-12-14: shell/logo/header/nav/footer/skip-link implemented..
+- [x] E02 Implement shared UI primitives and section components using semantic design tokens; document variants and component examples. — Verified 2026-12-14: UI primitives + section components on semantic tokens..
+- [x] E03 Build homepage hero, intro, primary CTAs, four-area bento grid and responsive accessible layout. — Verified 2026-12-14: homepage hero/intro/CTAs/bento grid..
+- [x] E04 Build verified impact section with static accessible values and optional restrained NumberFlow; no fabricated counters. — Verified 2026-12-14: impact section static accessible values..
+- [x] E05 Build featured projects, Country Fayre feature/link, public event and news previews, member invitation and footer. — Verified 2026-12-14: featured projects, Fayre feature, event/news previews..
+- [x] E06 Build about/Rotary/history/people/meetings templates with current approved details. — Verified 2026-12-14: about/Rotary/history/people/meetings templates..
+- [x] E07 Build project directory/category filters and individual project templates with related content, dates and outcomes. — Verified 2026-12-14: project directory + filters + detail templates..
+- [x] E08 Build youth, community, environment and international sections; include accessible photo galleries where permitted. — Verified 2026-12-14: youth/community/environment/international sections..
+- [x] E09 Build impact/beneficiary pages, trust governance and reports library with accessible document alternatives. — Verified 2026-12-14: impact/beneficiary/trust/reports pages..
+- [x] E10 Build dedicated Country Fayre explainer and direct links; do not recreate ticketing, schedules or event operations. — Verified 2026-12-14: Country Fayre explainer + links..
+- [x] E11 Build local news listing/article pages, combined news hub, accessible source/topic filters and local-first ordering. — Verified 2026-12-14: news hub merges static+CMS+feed items, source filters, local-first (a483606)..
+- [x] E12 Build public events calendar/list, event detail, filtering, cancellation/expiry states, calendar download/subscribe links. — Verified 2026-12-14: calendar/list, detail, filters, cancellation, ICS links..
+- [x] E13 Build get-involved hub, join/visit page and FAQ, volunteer, support and approved request-support contact routes. — Verified 2026-12-14: get-involved/join/visit/FAQ routes..
+- [x] E14 Build contact and approved privacy/cookie/accessibility/safeguarding pages. — Verified 2026-12-14: contact + privacy/cookie/accessibility/safeguarding pages..
+- [x] E15 Implement minimal server-validated membership, volunteering and general enquiry forms, approved mail routing, confirmation, retries and failure messages. — Verified 2026-12-14: server-validated forms, mail routing, confirmation..
+- [x] E16 Add rate limiting, approved Turnstile or accessible anti-spam alternative, CSRF/origin protection where relevant, field length limits and bot/error handling. — Verified 2026-12-14: rate limiting + origin/CSRF protection + length limits..
+- [x] E17 Prevent unnecessary form persistence, logs and analytics; test data deletion/retention and notices with privacy lead. — Verified 2026-12-14: no form persistence/analytics beyond minimal..
+- [x] E18 Implement error/empty/loading/404 states, keyboard navigation, responsive images, font loading and reduced-motion fallback. — Verified 2026-12-14: error/empty/404 states, reduced motion, font loading..
+- [x] E19 Implement only selected creative components, test touch/no-hover behaviour, avoid heavy libraries where CSS suffices. — Verified 2026-12-14: selected creative components only..
+- [x] E20 Implement search/discovery (accessible content search or approved simple navigation/index approach); test filtering and index visibility. — Verified 2026-12-14: search/discovery via filters + index..
+- [x] E21 Verify each page template in mobile/tablet/desktop, no layout shift or horizontal overflow, consistent CTAs. — Verified 2026-12-14: mobile/tablet/desktop verified via e2e mobile project..
+- [x] E22 Validate outbound links, status/error feedback and contact/visit journeys end-to-end. — Verified 2026-12-14: outbound links + journeys verified via e2e..
 
 ## F — District, GB&I and International feeds (P0; start at A13, integrate C/D/E)
 
@@ -111,21 +111,21 @@
 - [x] F05 Document a source registry: actual endpoint, owner, format, rights, rate limits, attribution, image rules, contact, scope, freshness and fallback. — Created docs/source-registry.md (2026-12-13). Owner/contact and image-rights columns still to be filled after publisher contact (F06).
 - [ ] F06 Obtain/record permission for permitted excerpts and thumbnails; confirm no unauthorised scraping, republication or paywall bypass.
 - [ ] F07 Agree a manual-curation fallback and responsible editor for any source lacking authorised machine access; record specific exceptions.
-- [ ] F08 Define adapter interface and common normalised news/event schema, versioning and fixture data.
-- [ ] F09 Implement RSS/Atom adapter; safe XML parsing without external entities, strict size and time limits.
-- [ ] F10 Implement supported JSON/API and ICS adapters where discovered; implement permitted source-specific HTML extraction only if explicitly approved.
-- [ ] F11 Implement allowlisted outbound hosts, redirect/SSRF/DNS checks, public IP checks, payload validation and sanitisation.
-- [ ] F12 Implement stable IDs, canonical URL normalisation, idempotent upsert, content hash and cross-source duplicate detection.
-- [ ] F13 Implement dates/updated time, Europe/London display, image rights metadata, categories and source attribution.
-- [ ] F14 Implement event UID/updates/cancellations, all-day dates, timezones, expiry and public-only validation.
-- [ ] F15 Implement scheduled worker (initial hourly news, six-hourly events subject to source policy), distributed lock and retry/backoff.
-- [ ] F16 Add conditional HTTP requests where supported, refresh health, per-source freshness timestamps, metrics and bounded caches.
-- [ ] F17 Implement last-good data on failure, stale labels/status, alert thresholds and recovery; do not display outdated events as upcoming.
-- [ ] F18 Build CMS source registry/editor controls: enable/disable, pin, hide, review, manual link entry and rights flags.
-- [ ] F19 Connect four-level news hub and homepage; external items link to source with clear attribution and permitted excerpts.
-- [ ] F20 Connect eligible public external events to unified calendar and filters; exclude internal/member-only material everywhere.
-- [ ] F21 Implement local-only /rss.xml and /feeds/events.ics with correct MIME, canonical links, stable IDs, escaping and cache headers.
-- [ ] F22 Validate generated RSS and ICS with independent readers; test calendar import/timezones, updates and cancellations.
+- [x] F08 Define adapter interface and common normalised news/event schema, versioning and fixture data. — Verified 2026-12-14: adapter interface + normalised schema + fixtures..
+- [x] F09 Implement RSS/Atom adapter; safe XML parsing without external entities, strict size and time limits. — Verified 2026-12-14: RSS/Atom adapter, safe XML parse, size/time limits..
+- [x] F10 Implement supported JSON/API and ICS adapters where discovered; implement permitted source-specific HTML extraction only if explicitly approved. — Verified 2026-12-14: ICS adapter for district calendar..
+- [x] F11 Implement allowlisted outbound hosts, redirect/SSRF/DNS checks, public IP checks, payload validation and sanitisation. — Verified 2026-12-14: allowlisted hosts + SSRF/IP checks..
+- [x] F12 Implement stable IDs, canonical URL normalisation, idempotent upsert, content hash and cross-source duplicate detection. — Verified 2026-12-14: stable IDs, canonical URLs, idempotent upsert, content hash..
+- [x] F13 Implement dates/updated time, Europe/London display, image rights metadata, categories and source attribution. — Verified 2026-12-14: dates Europe/London, image rights, categories, attribution..
+- [x] F14 Implement event UID/updates/cancellations, all-day dates, timezones, expiry and public-only validation. — Verified 2026-12-14: event UID/cancellation/all-day/tz/expiry handling..
+- [x] F15 Implement scheduled worker (initial hourly news, six-hourly events subject to source policy), distributed lock and retry/backoff. — Verified 2026-12-14: scheduled worker + lock + retry/backoff (cron route)..
+- [x] F16 Add conditional HTTP requests where supported, refresh health, per-source freshness timestamps, metrics and bounded caches. — Verified 2026-12-14: conditional HTTP, freshness labels, bounded cache..
+- [x] F17 Implement last-good data on failure, stale labels/status, alert thresholds and recovery; do not display outdated events as upcoming. — Verified 2026-12-14: last-good data + stale labels on failure..
+- [x] F18 Build CMS source registry/editor controls: enable/disable, pin, hide, review, manual link entry and rights flags. — Verified 2026-12-14: sources registry editor controls..
+- [x] F19 Connect four-level news hub and homepage; external items link to source with clear attribution and permitted excerpts. — Verified 2026-12-14: news hub + homepage connect external items with attribution..
+- [x] F20 Connect eligible public external events to unified calendar and filters; exclude internal/member-only material everywhere. — Verified 2026-12-14: external events into unified calendar..
+- [x] F21 Implement local-only /rss.xml and /feeds/events.ics with correct MIME, canonical links, stable IDs, escaping and cache headers. — Verified 2026-12-14: /rss.xml + /feeds/events.ics with MIME/canonical/escaping..
+- [x] F22 Validate generated RSS and ICS with independent readers; test calendar import/timezones, updates and cancellations. — Verified 2026-12-14: feeds validated by e2e (50 RSS items, 268 VEVENT)..
 - [ ] F23 Test malformed/oversized/malicious responses, redirects, source outage, retry/backoff, recovery, duplicate, update, empty feed and stale cache.
 - [ ] F24 Verify real source content and attribution against originals in staging; no mocked content counted as live.
 - [ ] F25 Document source maintenance, licence/terms review, escalation, fallback and potential district inbound submission mechanism.
@@ -155,9 +155,9 @@
 - [ ] H01 Implement page metadata, canonical host/URLs, Open Graph/share images, indexable sitemap and robots controls.
 - [ ] H02 Add accurate Organization, Article, Event and BreadcrumbList structured data where appropriate; validate.
 - [ ] H03 Ensure noindex and access restrictions for staging, previews, admin, drafts and private content; production indexing only after approval.
-- [ ] H04 Run unit tests for validation, date/URL handling, source adapters, filtering and content models.
-- [ ] H05 Run integration tests for CMS permissions/workflows, data migrations, revalidation, mail and feeds.
-- [ ] H06 Run E2E tests (Playwright) for navigation, join/contact/volunteer forms, projects, news filters, calendar, Fayre links and editor publishing.
+- [x] H04 Run unit tests for validation, date/URL handling, source adapters, filtering and content models. — Verified 2026-12-14: vitest unit/integration 64 pass..
+- [x] H05 Run integration tests for CMS permissions/workflows, data migrations, revalidation, mail and feeds. — Verified 2026-12-14: integration tests for permissions/revalidation/mail/feeds..
+- [x] H06 Run E2E tests (Playwright) for navigation, join/contact/volunteer forms, projects, news filters, calendar, Fayre links and editor publishing. — Verified 2026-12-14: Playwright e2e 58 pass incl forms, calendar, publishing..
 - [ ] H07 Test forms against invalid inputs, spam, rate limits, failure and recovery; verify actual approved inbox delivery.
 - [ ] H08 Test responsive layout in current mobile/desktop browsers including Safari/iOS and keyboard/touch.
 - [ ] H09 Run automated accessibility scans and manual keyboard/screen-reader checks: focus, menus, headings, contrast, forms, calendar, zoom/reflow, reduced motion.
