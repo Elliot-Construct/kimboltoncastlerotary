@@ -238,7 +238,53 @@
   }
 }
 
-/* Hero entrance (W6 brief §5.4): restrained photographic + text reveal.
+/* Per-image focal points (W6 brief §7.2): --focal-sm applies below the sm
+   breakpoint, --focal from sm up. Set inline on the image element. */
+.kcrc-focal {
+  object-position: var(--focal-sm, var(--focal, 50% 50%));
+}
+@media (min-width: 640px) {
+  .kcrc-focal {
+    object-position: var(--focal, 50% 50%);
+  }
+}
+
+/* Image treatment utility: rounded, shadowed photography per asset register */
+@layer components {
+  .kcrc-image {
+    border-radius: var(--image-radius);
+    box-shadow: var(--image-shadow);
+  }
+  .kcrc-image-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--image-overlay);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Layout primitives (W6 brief §15). */
+  .kcrc-container {
+    margin-inline: auto;
+    max-width: var(--content-width);
+    padding-inline: var(--gutter);
+  }
+  .kcrc-container-narrow {
+    margin-inline: auto;
+    max-width: var(--content-width-narrow);
+    padding-inline: var(--gutter);
+  }
+  .kcrc-section {
+    padding-block: var(--section-pad-y);
+  }
+  .kcrc-section-compact {
+    padding-block: var(--section-pad-y-compact);
+  }
+  .kcrc-prose-measure {
+    max-width: 65ch;
+  }
+}/* Hero entrance (W6 brief §5.4): restrained photographic + text reveal.
    The global prefers-reduced-motion rule above collapses these to an
    instant final state, so reduced-motion users get the static composition. */
 @keyframes kcrc-hero-image-in {
@@ -305,39 +351,3 @@
   }
 }
 
-/* Image treatment utility: rounded, shadowed photography per asset register */
-@layer components {
-  .kcrc-image {
-    border-radius: var(--image-radius);
-    box-shadow: var(--image-shadow);
-  }
-  .kcrc-image-overlay::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--image-overlay);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  /* Layout primitives (W6 brief §15). */
-  .kcrc-container {
-    margin-inline: auto;
-    max-width: var(--content-width);
-    padding-inline: var(--gutter);
-  }
-  .kcrc-container-narrow {
-    margin-inline: auto;
-    max-width: var(--content-width-narrow);
-    padding-inline: var(--gutter);
-  }
-  .kcrc-section {
-    padding-block: var(--section-pad-y);
-  }
-  .kcrc-section-compact {
-    padding-block: var(--section-pad-y-compact);
-  }
-  .kcrc-prose-measure {
-    max-width: 65ch;
-  }
-}

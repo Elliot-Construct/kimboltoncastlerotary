@@ -1,16 +1,21 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * Photographic discovery tile per the W5 brief §9: where / why / what copy
- * over an authentic club photograph. Hover and keyboard focus drive the same
- * elevated state (no hover-only discovery); the whole tile is one link, so
- * touch and keyboard reach it natively. Optional span keys into BentoGrid's
- * [data-span] selectors.
+ * Photographic discovery tile per the W5 brief §9 and W6 brief §6.3/§7:
+ * where / why / what copy over an authentic club photograph. Hover and
+ * keyboard focus drive the same elevated state (no hover-only discovery);
+ * the whole tile is one link, so touch and keyboard reach it natively.
+ *
+ * Photographic art direction (W6 §7.2):
+ * - `focal` / `focalSm` set per-image object-position (faces kept in frame);
+ * - `aspect` picks the crop ratio so portrait photographs are not forced
+ *   into landscape tiles;
+ * - captions stay a restrained sans-serif meta line (§7.4).
  */
 export function PhotoTile({
   href,
@@ -24,8 +29,9 @@ export function PhotoTile({
   credit,
   className = "",
   span,
-  gridArea,
-  imageAspect = "aspect-[16/9]",
+  aspect = "16/9",
+  focal,
+  focalSm,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
 }: {
   href: string;
@@ -38,18 +44,25 @@ export function PhotoTile({
   caption?: string;
   credit?: string;
   className?: string;
-  span?: "wide" | "tall";
-  gridArea?: string;
-  imageAspect?: string;
+  span?: "wide" | "tall" | "full";
+  /** Crop ratio for the photo area; pick per photograph, not by habit. */
+  aspect?: "16/9" | "4/3" | "1/1" | "3/4" | "21/9";
+  /** object-position from the sm breakpoint up, e.g. "50% 30%". */
+  focal?: string;
+  /** object-position below the sm breakpoint (mobile crop). */
+  focalSm?: string;
   sizes?: string;
 }) {
   const [active, setActive] = useState(false);
+  const focalStyle = {
+    "--focal": focal,
+    "--focal-sm": focalSm,
+  } as CSSProperties;
   return (
     <Link
       href={href}
       data-span={span}
       data-creative="photo-tile"
-      style={gridArea ? { gridArea } : undefined}
       onMouseEnter={() => setActive(true)}
       onMouseLeave={() => setActive(false)}
       onFocus={() => setActive(true)}
@@ -65,7 +78,11 @@ export function PhotoTile({
       <div
         className={cn(
           "relative w-full overflow-hidden bg-muted",
-          imageAspect === "fill" ? "min-h-64 flex-1" : imageAspect,
+          aspect === "16/9" && "aspect-[16/9]",
+          aspect === "4/3" && "aspect-[4/3]",
+          aspect === "1/1" && "aspect-square",
+          aspect === "3/4" && "aspect-[3/4]",
+          aspect === "21/9" && "aspect-[21/9]",
         )}
       >
         <Image
@@ -73,17 +90,11 @@ export function PhotoTile({
           alt={alt}
           fill
           sizes={sizes}
-          className="object-cover transition-transform duration-[var(--motion-duration-slow)] ease-[var(--motion-ease-out)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
+          style={focalStyle}
+          className="kcrc-focal object-cover transition-transform duration-[var(--motion-duration-slow)] ease-[var(--motion-ease-out)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
         />
       </div>
-      <div
-        className={cn(
-          "flex flex-col p-5",
-          // With a fill image the photograph absorbs the cell's slack; the
-          // text block stays compact instead of stretching (W6 §6.2).
-          imageAspect !== "fill" && "flex-1",
-        )}
-      >
+      <div className="flex flex-1 flex-col p-5">
         <h3 className="font-heading text-card font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
           {title}
         </h3>
