@@ -10,6 +10,24 @@
 export type ProjectCategory = "community" | "youth" | "environment" | "international";
 export type ProjectStatus = "planned" | "active" | "completed" | "archived";
 
+/**
+ * Editorial article image (W6 brief §9): feature or supporting photograph
+ * with caption and credit. Only images with publication permission are
+ * referenced here (see docs/source-registry.md).
+ */
+export interface ArticleImage {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+}
+
+/** Structured editorial section: optional heading + paragraphs. */
+export interface ArticleSection {
+  heading?: string;
+  paragraphs: string[];
+}
+
 export interface Project {
   slug: string;
   category: ProjectCategory;
@@ -20,8 +38,17 @@ export interface Project {
   featured: boolean;
   location?: string;
   partners?: string[];
+  /** Author or attribution line, e.g. the source article's author. */
+  author?: string;
+  /** Structured body for substantial articles (W6 brief §9.2). */
+  sections?: ArticleSection[];
+  /** Feature photograph with caption/credit. */
+  image?: ArticleImage;
+  /** Key dates, e.g. "21–28 August 2027". */
+  dates?: string;
+  /** Opportunities to participate (W6 brief §9.2). */
+  participation?: string[];
 }
-
 export interface NewsItem {
   slug: string;
   title: string;
@@ -32,6 +59,10 @@ export interface NewsItem {
   url?: string; // external original for non-club items
   author?: string;
   topic?: string;
+  /** Article body paragraphs for first-party stories (W6 brief §9.1). */
+  body?: string[];
+  /** Feature photograph with caption/credit. */
+  image?: ArticleImage;
 }
 
 export interface ClubEvent {
@@ -152,13 +183,25 @@ export const PROJECTS: Project[] = [
     category: "youth",
     title: "RYLA — Rotary Youth Leadership Awards",
     summary:
-      "Leadership development for young people in District 1070, hosted through the club's district involvement.",
+      "Leadership development for young people in District 1070, sponsored in full by the club at Grafham Water Centre.",
     body: [
-      "RYLA is Rotary's leadership programme for young people. Club members support the district programme and welcome young participants into the club.",
-      "Legacy path /ryla on the Country Fayre site migrates here.",
+      "Kimbolton Castle Rotary Club is actively seeking nominations for young people to take part in the Rotary Young Leadership Award week at Grafham Water Centre in August 2027.",
+      "The week is for young people aged 18 to 26 from a very wide range of backgrounds and with very different personalities. The 2027 RYLA will be held 21 to 28 August 2027. The successful candidate(s) will be sponsored by Kimbolton Castle Rotary Club, who will pay the full course fee.",
+      "If you are potentially interested in RYLA 2027, please make first contact with Eric Joyce at kimboltoncastlerotaryclub@gmail.com.",
     ],
     status: "active",
     featured: true,
+    dates: "21–28 August 2027",
+    image: {
+      src: "/images/rotary/ryla-picture-panel.jpg",
+      alt: "RYLA course attendees on a panel activity at Grafham Water Centre",
+      caption: "RYLA course attendees learning the basics of dinghy sailing",
+      credit: "Kimbolton Country Fayre website",
+    },
+    participation: [
+      "Nominations are open now for young people aged 18 to 26; the club sponsors the successful candidate in full.",
+      "First contact: Eric Joyce, kimboltoncastlerotaryclub@gmail.com.",
+    ],
   },
   {
     slug: "creative-competitions",
@@ -177,14 +220,44 @@ export const PROJECTS: Project[] = [
     category: "environment",
     title: "End Plastic Soup",
     summary:
-      "The club's campaign and clean-up work against plastic pollution in local waterways.",
+      "The club's lead role as District 1070 Ambassador club for End Plastic Soup: removing discarded plastic from our environment and curtailing single-use plastics.",
     body: [
-      "End Plastic Soup is the club's flagship environmental work: raising awareness and collecting plastic from local waters.",
-      "Legacy path /end-plastic-soup on the Country Fayre site migrates here.",
+      "Kimbolton Castle Rotary Club is the District 1070 Ambassador club for the Rotary movement 'End Plastic Soup', charged with removing discarded plastic from our natural environment and curtailing or preferably stopping the unnecessary use and disposal of single-use plastics in its events and everyday lives.",
+    ],
+    sections: [
+      {
+        heading: "Why it matters",
+        paragraphs: [
+          "Plastic is, at the end of the day, a highly toxic material that has infiltrated every aspect of our daily lives. The goal above all others should be to stop manufacturing so much of it, eliminating unnecessary plastics like the single-use variety. The challenge is that plastic remains absurdly cheap to produce, and its many detrimental external costs are still, to many, acceptable.",
+          "The largest source of micro and nano plastics is the fragmentation of larger items in the environment. Action to address the UN declared plastics crisis must therefore include a reduction in the production of a wider range of plastic products, rather than just those containing microplastics.",
+          "Without action, plastic production could triple by 2060. Yet on conclusion of the Ottawa talks in April, where 180 nations debated the content of the global plastic pollution treaty — with text containing more than 60 references to microplastics — some nations seem set on a path to increase production rather than reduce it. New material processes, such as biodegradable plastics with heat-resistant bacterial spores that activate on disposal in an organic environment, may offer benefits in specific circumstances but will not solve plastic pollution.",
+          "A global plastic treaty will only work if it caps production, and production is linked to demand. Recycling is better than landfill or incineration, but it is also bad for the environment: every time plastic is recycled it degrades and cannot be recycled more than a few times. A study published in May 2024 found that a single plastic recycling facility, even with filters, might emit 3 million pounds by weight of microplastic a year in its wastewater, which flows into the environment. So we just need to stop.",
+        ],
+      },
+      {
+        heading: "What the club is doing",
+        paragraphs: [
+          "Many in the club have taken several steps to reduce single-use plastic: not buying water in plastic bottles, using refill stations, buying 5-litre containers of bodywash, conditioner and washing-up liquid instead of multiple smaller containers, and switching to glass bottles — or better, recycled glass — aluminium and recycled board containers where easily available alternatives exist.",
+          "Three things may drive a step change in personal action. First, nobody likes being greenwashed: when Waitrose installed a single recycling bin about the size of a dustbin for all its customers, with a slot that only takes a few pieces at a time, the author wrote to them on multiple occasions and now leaves a bag of film next to their container when he has enough. Second, increasing evidence links nanoplastics to an increased incidence of strokes and heart attacks; they have been found in plaque lining arteries, and inhaled nanoplastics can cross membranes into the blood supply. A UNEP report found that of the 13,000 known chemicals associated with plastics and their production, at least 3,200 have one or more hazardous properties of concern; ten groups are of major concern, such as 'forever chemicals'. Endocrine-disrupting chemicals short-circuit the hormone system even in very low doses, leading to obesity, cancer and other diseases — and microplastics have now been found in human testicles. Third, and probably most impactfully, taxes — though with the electoral system as it is, no UK Government is likely to risk such a move until the expected astronomic health costs hit.",
+          "The Kimbolton Country Fayre committee has moved from asking participants to move away from single-use plastic to running the event single-use-plastic-free: stall holders and caterers must swap out their single-use plastic items, reusable cable ties are advocated, drinks are no longer sold in plastic bottles, and ice cream vendors use wooden spoons.",
+        ],
+      },
+      {
+        heading: "Getting involved",
+        paragraphs: [
+          "As a club, members engage in litter picks in Kimbolton and surrounding villages and, via the Young Environmentalist competition, encourage young people to engage with environmental issues. Next personal steps might be refusing plastic clothes bags at dry cleaners, asking a supermarket to unwrap cling-filmed cheese into another container, and writing to supermarkets and other suppliers. The author closed his account with a print supplier because of their use of bubble wrap, and in Stuttgart found cherry tomatoes in purely cardboard containers and sent the local supermarkets the picture. We can all do our bit.",
+        ],
+      },
     ],
     status: "active",
     featured: true,
     location: "Local waterways",
+    author: "Chris Davies, Club Environment Lead",
+    participation: [
+      "Join a litter pick in Kimbolton or the surrounding villages — no experience needed.",
+      "Enter the Young Environmentalist competition and bring an environmental idea to the club.",
+      "Swap your own single-use plastics: refills, 5-litre containers, glass and recycled alternatives.",
+    ],
   },
   {
     slug: "zambia-education",
@@ -219,21 +292,42 @@ export const NEWS: NewsItem[] = [
     slug: "district-quiz-champions",
     title: "District quiz champions",
     summary:
-      "The club's quiz team crowned district champions — final on 9 April 2025 at Peterborough Milton Golf Club; legacy story migrated from the Country Fayre site.",
+      "The club's quiz team crowned district champions — a closely fought final at Peterborough Milton Golf Club on 9 April 2025.",
     source: "club",
     sourceLabel: "Kimbolton Castle Rotary Club",
     publishedAt: "2025-04-09",
     topic: "Club life",
+    body: [
+      "In April 2025 the club's team achieved success by winning the highly competitive Rotary District Quiz. The shield was presented at the culmination of a closely fought final at Peterborough Milton Golf Club on 9 April 2025. KCRC President 2024–2025 Bryony Doughty held the shield, joined by the quiz organiser.",
+      "The Kimbolton Castle team comprised Alison Newell, Bryony Doughty, Natalie Doughty and Eric Joyce.",
+    ],
+    image: {
+      src: "/images/rotary/quiz-team-2025.jpg",
+      alt: "Five smiling quiz team members stand in a community hall, the central member holding a large wooden shield-style award plaque",
+      caption: "District Quiz champions with President Bryony Doughty and the shield",
+      credit: "KCRC archive",
+    },
   },
   {
     slug: "alex-tudor-charter-night",
     title: "Alex Tudor charter night",
     summary:
-      "Charter night celebrations with the district, including a charter dinner at Kimbolton Castle on 28 May 2026 in Alex Tudor's honour.",
+      "England cricketer Alex Tudor captivated an audience of 48 Rotarians and guests at the club's Charter Night at Kimbolton Castle on 28 May 2026.",
     source: "club",
     sourceLabel: "Kimbolton Castle Rotary Club",
     publishedAt: "2026-05-28",
     topic: "Club life",
+    body: [
+      "In addition to its fundraising activities, Kimbolton Castle Rotary Club has a vibrant social life. A highlight of the Rotary year is the Charter Night Dinner, effectively the club's birthday party.",
+      "England cricketer Alex Tudor gave a fascinating talk to the club's Charter Night at Kimbolton Castle on 28 May 2026. The audience of 48 Rotarians and guests was captivated by Alex Tudor's life and career highlights.",
+      "The charter night is a rare opportunity to wear black tie or posh frocks; otherwise the club's Rotary dress code is distinctly casual.",
+    ],
+    image: {
+      src: "/images/rotary/alex-tudor-28-may-2026.jpg",
+      alt: "Alex Tudor speaking at the club's Charter Night in the state rooms of Kimbolton Castle",
+      caption: "Alex Tudor at the Charter Night, Kimbolton Castle, 28 May 2026",
+      credit: "KCRC archive",
+    },
   },
   {
     slug: "district-1070-magazine-edition",

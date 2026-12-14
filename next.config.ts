@@ -57,6 +57,9 @@ if (isProduction) {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // W6 brief §14: no framework development indicator in the visual review
+  // environment. Errors/insights still surface via diagnostic badges.
+  devIndicators: false,
   // cacheComponents/partialPrefetching removed in W5: public pages are now
   // CMS-backed and request-dynamic (connection() + revalidate = 0), which
   // cacheComponents rejects. Static prerender returns where content allows.

@@ -15,8 +15,17 @@
  * W5BD consumes these accessors exclusively (BUILD-PLAN-W5 contract); pages
  * must not query raw collections for public content.
  */
-import type { ClubEvent, NewsItem, Person, Project, ProjectCategory, ProjectStatus } from "./data";
+import type {
+  ArticleImage,
+  ClubEvent,
+  NewsItem,
+  Person,
+  Project,
+  ProjectCategory,
+  ProjectStatus,
+} from "./data";
 import { CLUB, SITE_NAME, SITE_TAGLINE } from "./site";
+import { formatDate } from "@/lib/format";
 
 /** Public image reference after rights filtering (§12.5). */
 export interface CmsImage {
@@ -24,9 +33,10 @@ export interface CmsImage {
   alt?: string;
 }
 
-/** News doc as exposed to public pages. */
+/** News doc as exposed to public pages. Images are normalised to the
+ *  editorial ArticleImage shape so templates have one render contract. */
 export interface CmsNewsItem extends NewsItem {
-  image?: CmsImage;
+  image?: ArticleImage;
 }
 
 /** Project doc as exposed to public pages. */
@@ -225,6 +235,8 @@ function toEventCategory(value: unknown): ClubEvent["category"] {
 
 function docToNews(doc: ContentDoc, depth: number): CmsNewsItem {
   const slug = str(doc.slug) || String(doc.id ?? "");
+  const body = lexicalToParagraphs(doc.content);
+  const image = depth > 0 ? publicImage(doc.image) : undefined;
   return {
     slug,
     title: str(doc.title),
@@ -234,7 +246,10 @@ function docToNews(doc: ContentDoc, depth: number): CmsNewsItem {
     publishedAt: str(doc.publishedDate) || str(doc.publishedAt) || str(doc.createdAt),
     url: `/news/${slug}`,
     ...(str(doc.author) ? { author: str(doc.author) } : {}),
-    ...(depth > 0 ? { ...(publicImage(doc.image) ? { image: publicImage(doc.image) } : {}) } : {}),
+    ...(body.length > 0 ? { body } : {}),
+    ...(image
+      ? { image: { src: image.url, alt: image.alt ?? "" } satisfies ArticleImage }
+      : {}),
   };
 }
 
@@ -245,6 +260,16 @@ function docToProject(doc: ContentDoc, depth: number): CmsProject {
     ? (doc.projectStatus as ProjectStatus)
     : "planned";
   const body = lexicalToParagraphs(doc.outcomes);
+  const startDate = str(doc.startDate);
+  const endDate = str(doc.endDate);
+  const dates =
+    startDate && endDate
+      ? `${formatDate(startDate)} – ${formatDate(endDate)}`
+      : startDate
+        ? `From ${formatDate(startDate)}`
+        : endDate
+          ? `Until ${formatDate(endDate)}`
+          : "";
   return {
     slug,
     category,
@@ -255,6 +280,7 @@ function docToProject(doc: ContentDoc, depth: number): CmsProject {
     featured: false,
     ...(str(doc.location) ? { location: str(doc.location) } : {}),
     ...(strArray(doc.partners).length > 0 ? { partners: strArray(doc.partners) } : {}),
+    ...(dates ? { dates } : {}),
     ...(depth > 0 ? { media: publicImages(doc.media) } : {}),
   };
 }
