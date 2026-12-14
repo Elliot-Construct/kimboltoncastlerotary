@@ -1,17 +1,18 @@
 import { connection } from "next/server";
 
-import { getFeedCache, getFeedStore } from "@/jobs/feed-sync";
-import { worstLabel } from "@/lib/feeds/cache";
-import { FEED_SOURCES } from "@/lib/feeds/schema";
-import { formatLondon, toRfc822 } from "@/lib/feeds/time";
+import { getFirstPartyNews } from "@/lib/feeds/syndication";
+import { toRfc822 } from "@/lib/feeds/time";
 import { SITE_URL, siteUrl } from "@/lib/site";
 
 /**
- * /rss.xml — local mirror feed (ADR-0004).
+ * /rss.xml — first-party syndication feed (§13.7, ADR-0004).
  *
- * Local-only: renders from the ingestion store/cache, never fetches
- * upstream at request time. Correct MIME, stable GUIDs per entry, and an
- * X-Freshness header from the last-good cache label.
+ * Approved, published FIRST-PARTY club news only; imported external
+ * content never appears here (it lives on the /news hub with
+ * attribution). Local-only: never fetches upstream at request time.
+ * Correct MIME, stable GUIDs per entry, and an X-Freshness header that
+ * goes stale/failed when the CMS query fails and last-good data is
+ * served (§13.6).
  */
 
 function escapeXml(value: string): string {
@@ -23,45 +24,36 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function stableGuid(identityKey: string): string {
-  return `kimboltoncastlerotary:${identityKey}`;
+function stableGuid(slug: string): string {
+  return `kimboltoncastlerotary:news:${slug}`;
 }
 
 export async function GET(): Promise<Response> {
-  await connection(); // per-request rendering; store contents change with ingestion
-  const store = getFeedStore();
-  const cache = getFeedCache();
-  const entries = await store.listAll();
+  await connection(); // per-request rendering; CMS contents change with publication
+  const { items, freshness } = await getFirstPartyNews();
   const now = new Date();
 
-  const items = entries
-    .filter((stored) => !("cancelled" in stored.entry) || !stored.entry.cancelled)
-    .sort(
-      (a, b) =>
-        Date.parse(b.entry.publishedAt) - Date.parse(a.entry.publishedAt),
-    )
+  const xmlItems = items
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, 50)
-    .map((stored) => {
-      const entry = stored.entry;
-      const guid = stableGuid(
-        entry.externalId ? `${entry.source}:${entry.externalId}` : `${entry.source}:hash:${stored.contentHash}`,
-      );
+    .map((item) => {
+      const guid = stableGuid(item.slug);
       const summaryParts = [
-        entry.summary,
-        "kind" in entry && entry.kind === "event"
-          ? `Starts ${formatLondon(entry.startAt)} (Europe/London)`
-          : undefined,
+        item.summary,
+        item.author ? `By ${item.author}` : undefined,
       ].filter(Boolean);
       return [
         "    <item>",
-        `      <title>${escapeXml(entry.title)}</title>`,
-        `      <link>${escapeXml(entry.url)}</link>`,
+        `      <title>${escapeXml(item.title)}</title>`,
+        `      <link>${escapeXml(siteUrl(item.url))}</link>`,
         `      <guid isPermaLink="false">${escapeXml(guid)}</guid>`,
-        `      <pubDate>${toRfc822(entry.publishedAt)}</pubDate>`,
+        item.publishedAt
+          ? `      <pubDate>${toRfc822(item.publishedAt)}</pubDate>`
+          : "",
         summaryParts.length > 0
           ? `      <description>${escapeXml(summaryParts.join(" — "))}</description>`
           : "",
-        `      <source url="${escapeXml(entry.url)}">${escapeXml(entry.source)}</source>`,
+        "      <source url=\"" + escapeXml(SITE_URL) + "\">Kimbolton Castle Rotary Club</source>",
         "    </item>",
       ]
         .filter(Boolean)
@@ -69,19 +61,16 @@ export async function GET(): Promise<Response> {
     })
     .join("\n");
 
-  // Worst-of across all sources: one healthy feed must not mask a dead one
-  // (W3 code-review M3 / silent-failure #7).
-  const freshness = worstLabel(cache, FEED_SOURCES, now);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Kimbolton Castle Rotary Club — news and events</title>
+    <title>Kimbolton Castle Rotary Club — news</title>
     <link>${SITE_URL}</link>
-    <description>Aggregated Rotary news and District 1070 events, ingested per ADR-0004.</description>
+    <description>First-party club news, approved and published. Wider-Rotary headlines live on the news hub with attribution.</description>
     <language>en-GB</language>
     <lastBuildDate>${toRfc822(now.toISOString())}</lastBuildDate>
     <atom:link rel="self" href="${siteUrl("/rss.xml")}" type="application/rss+xml"/>
-${items}
+${xmlItems}
   </channel>
 </rss>
 `;

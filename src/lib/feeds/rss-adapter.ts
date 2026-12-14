@@ -1,6 +1,7 @@
 import type { FeedEntry, FeedSource } from "./schema";
 import { makeNewsItem, type FeedAdapter, type FetchStats } from "./adapter";
 import { fetchFeed, type ConditionalGetState, type FeedHttpRequestOptions } from "./http";
+import { logFeed } from "./log";
 import { parseRssItems } from "./xml";
 
 /**
@@ -26,7 +27,7 @@ export function createRssAdapter(options: RssAdapterOptions): FeedAdapter {
 
   const drop = (reason: string) => {
     stats.dropped += 1;
-    console.warn(`[feeds:${source}] dropped item — ${reason}`);
+    logFeed("warn", "dropped item", { source, reason });
   };
 
   return {

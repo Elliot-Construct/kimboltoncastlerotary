@@ -3,6 +3,7 @@ import { LastGoodCache, STALE_MS } from "./cache";
 import type { FeedStore } from "./store";
 import { safeUpsert } from "./store";
 import { isRetriableFeedError } from "./errors";
+import { logFeed } from "./log";
 
 /**
  * Feed sync worker (ADR-0004): distributed lock, exponential backoff with
@@ -51,7 +52,7 @@ export function backoffDelayMs(
 export type AlertFn = (message: string, details: Record<string, unknown>) => void;
 
 const consoleAlert: AlertFn = (message, details) => {
-  console.error(`[feeds] ${message}`, JSON.stringify(details));
+  logFeed("error", message, details);
 };
 
 export interface WorkerOptions {
@@ -99,7 +100,7 @@ export async function syncAdapter(
       if (entries.length === 0 && stats && stats.fetched > 0 && stats.dropped > 0) {
         const state = cache.recordFailure(source, now());
         const message = `Feed returned ${stats.fetched} items, all ${stats.dropped} dropped in parsing`;
-        console.warn(`[feeds] ${source}: ${message}`);
+        logFeed("warn", message, { source });
         const alertRaised =
           state.consecutiveFailures >= ALERT_FAILURE_THRESHOLD ||
           (state.lastSuccessAt !== null &&
@@ -123,6 +124,14 @@ export async function syncAdapter(
         else unchanged++;
       }
       cache.recordSuccess(source, now());
+      logFeed("info", "Feed sync succeeded", {
+        source,
+        entries: entries.length,
+        inserted,
+        updated,
+        unchanged,
+        attempts: attempt,
+      });
       return {
         source,
         status: entries.length === 0 ? "not-modified" : "synced",

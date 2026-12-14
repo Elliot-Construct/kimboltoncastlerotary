@@ -26,7 +26,14 @@ export interface FeedStore {
   get(identityKey: string): Promise<StoredEntry | undefined>;
   listAll(): Promise<StoredEntry[]>;
   listBySource(source: string): Promise<StoredEntry[]>;
+  /**
+   * Record an editorial moderation decision (§13.4). Decisions survive
+   * refreshes: a later upsert of the same identity never resets them.
+   */
+  moderate?(identityKey: string, state: ModerationState, now?: Date): Promise<void>;
 }
+
+export type ModerationState = "pending" | "approved" | "hidden";
 
 export class InMemoryFeedStore implements FeedStore {
   private readonly entries = new Map<string, StoredEntry>();
@@ -47,6 +54,9 @@ export class InMemoryFeedStore implements FeedStore {
       revision,
       firstSeenAt: existing?.firstSeenAt ?? isoNow,
       lastSeenAt: isoNow,
+      // Editorial decisions survive refreshes (§13.4): a changed entry
+      // keeps its moderation state; new entries start pending (absent).
+      ...(existing?.moderationState ? { moderationState: existing.moderationState } : {}),
     };
     this.entries.set(identityKey, stored);
     return {
@@ -58,6 +68,18 @@ export class InMemoryFeedStore implements FeedStore {
 
   async get(identityKey: string): Promise<StoredEntry | undefined> {
     return this.entries.get(identityKey);
+  }
+
+  /** Record an editorial moderation decision; survives later refreshes. */
+  async moderate(identityKey: string, state: ModerationState, _now?: Date): Promise<void> {
+    const existing = this.entries.get(identityKey);
+    if (!existing) return;
+    this.entries.set(identityKey, {
+      ...existing,
+      ...(state === "pending"
+        ? { moderationState: undefined }
+        : { moderationState: state }),
+    });
   }
 
   /**

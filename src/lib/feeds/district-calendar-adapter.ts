@@ -2,6 +2,7 @@ import { FeedParseError } from "./errors";
 import type { FeedEntry, FeedSource } from "./schema";
 import { makeEvent, type FeedAdapter, type FetchStats } from "./adapter";
 import { fetchFeed, type FeedHttpRequestOptions } from "./http";
+import { logFeed } from "./log";
 
 /**
  * District 1070 calendar adapter (ADR-0004, source-registry row 3).
@@ -178,16 +179,16 @@ export function parseDistrictCalendar(
       },
       (reason) => {
         dropped += 1;
-        console.warn(`[feeds:${source}] dropped event — ${reason}`);
+        logFeed("warn", "dropped event", { source, reason });
       },
     );
     if (entry) entries.push(entry);
   }
   if (counts) counts.dropped = dropped;
   if (dropped > 0) {
-    console.warn(
-      `[feeds:${source}] district calendar dropped ${dropped} of ${parsed.length} raw events`,
-    );
+    logFeed("warn", `district calendar dropped ${dropped} of ${parsed.length} raw events`, {
+      source,
+    });
   }
   return entries;
 }

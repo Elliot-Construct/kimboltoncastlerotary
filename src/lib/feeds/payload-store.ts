@@ -1,17 +1,21 @@
 import type { FeedEntry, FeedEvent, FeedItem, StoredEntry } from "./schema";
 import { contentHashOf } from "./adapter";
-import type { FeedStore, UpsertResult } from "./store";
+import type { FeedStore, ModerationState, UpsertResult } from "./store";
 import type { InMemoryFeedStore } from "./store";
+import { FeedStoreError } from "./errors";
+import { logFeed } from "./log";
 
 /**
  * Durable feed store (W3 blocker 3): news items persist to the Payload
  * `imported-items` collection, district events to `events`, upserting by
  * feedSource+externalId. The wrapped InMemoryFeedStore stays the read path
  * (read-through cache); on a cold start the store rehydrates from Payload
- * so a restart never silently empties /rss.xml or /feeds/events.ics.
+ * so a restart never silently empties the hub or feeds.
  *
- * Payload init is lazy and degrades to memory-only (logged once) when the
- * database is unreachable, so tests and dev without Postgres still work.
+ * Reliability (§13.6): a failed durable write is NOT reported as success —
+ * the entry is queued for re-persist on the next upsert and the error is
+ * surfaced to the worker. Payload init is lazy and degrades to memory-only
+ * (logged once) when the database is unreachable.
  */
 
 /** Registered feed sources: Sources-collection row facts for auto-creation. */
@@ -59,10 +63,25 @@ export interface PayloadDoc {
 
 const HYDRATE_LIMIT = 1000;
 
+/** Payload moderationState select values ↔ store moderation states. */
+function toPayloadModeration(state: ModerationState | undefined): string {
+  if (state === "approved") return "approved";
+  if (state === "hidden") return "hidden";
+  return "review"; // pending/absent → awaiting review
+}
+
+function fromPayloadModeration(value: unknown): ModerationState | undefined {
+  if (value === "approved") return "approved";
+  if (value === "hidden") return "hidden";
+  return undefined; // "review" or absent → pending
+}
+
 export class PayloadFeedStore implements FeedStore {
   private payloadPromise: Promise<PayloadLike | null> | undefined;
   private degraded = false;
   private hydrated = false;
+  /** Identities whose durable write failed; retried on the next upsert. */
+  private readonly pendingPersist = new Set<string>();
 
   constructor(
     private readonly cache: InMemoryFeedStore,
@@ -73,10 +92,9 @@ export class PayloadFeedStore implements FeedStore {
     if (this.degraded) return null;
     this.payloadPromise ??= this.payloadFactory().catch((error: unknown) => {
       this.degraded = true;
-      console.warn(
-        "[feeds] Payload store unavailable, degrading to memory-only:",
-        error instanceof Error ? error.message : String(error),
-      );
+      logFeed("warn", "Payload store unavailable, degrading to memory-only", {
+        error: error instanceof Error ? error.message : String(error),
+      });
       return null;
     });
     return this.payloadPromise;
@@ -85,17 +103,25 @@ export class PayloadFeedStore implements FeedStore {
   async upsert(entry: FeedEntry, now: Date = new Date()): Promise<UpsertResult> {
     // Memory stays the read path; Payload is the durable write path.
     const result = await this.cache.upsert(entry, now);
-    if (result.action === "unchanged") return result;
     const payload = await this.payload();
     if (!payload) return result;
+    // Retry a previously failed durable write even when content is unchanged.
+    const needsPersist =
+      result.action !== "unchanged" || this.pendingPersist.has(result.identityKey);
+    if (!needsPersist) return result;
     try {
       await this.persist(payload, entry, result, now);
+      this.pendingPersist.delete(result.identityKey);
     } catch (error) {
-      // Never sink a sync over a persistence blip; the in-memory entry is
-      // already stored and the next run re-attempts the upsert.
-      console.warn(
-        `[feeds] durable persist failed for ${entry.source}:`,
-        error instanceof Error ? error.message : String(error),
+      // §13.6: a failed DB write must not report success. Queue for retry
+      // and surface the failure to the worker.
+      this.pendingPersist.add(result.identityKey);
+      throw new FeedStoreError(
+        `Durable persist failed for ${entry.source}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        entry.source,
+        error,
       );
     }
     return result;
@@ -118,6 +144,35 @@ export class PayloadFeedStore implements FeedStore {
     return this.cache.listBySource(source);
   }
 
+  /** Record an editorial moderation decision durably (§13.4). */
+  async moderate(identityKey: string, state: ModerationState, now: Date = new Date()): Promise<void> {
+    await this.cache.moderate(identityKey, state);
+    const stored = await this.cache.get(identityKey);
+    if (!stored) return;
+    const payload = await this.payload();
+    if (!payload) return;
+    const externalId = stored.entry.externalId ?? `hash:${stored.contentHash}`;
+    const collection = stored.entry.kind === "event" ? "events" : "imported-items";
+    const where = {
+      and: [
+        { feedSource: { equals: stored.entry.source } },
+        { externalId: { equals: externalId } },
+      ],
+    };
+    const found = await payload.find({ collection, where, limit: 1 });
+    const doc = found.docs[0];
+    if (doc?.id === undefined) return;
+    const data =
+      collection === "events"
+        ? {
+            status: state === "approved" ? "published" : state === "hidden" ? "draft" : "review",
+            visibility: state === "hidden" ? "private" : "public",
+            lastSeenAt: now.toISOString(),
+          }
+        : { moderationState: toPayloadModeration(state), lastSeenAt: now.toISOString() };
+    await payload.update({ collection, id: doc.id, data });
+  }
+
   /** Rehydrate the read-through cache from Payload on a cold start. */
   private async hydrate(): Promise<void> {
     if (this.hydrated) return;
@@ -138,10 +193,9 @@ export class PayloadFeedStore implements FeedStore {
         if (stored) this.cache.restore(stored);
       }
     } catch (error) {
-      console.warn(
-        "[feeds] store rehydration failed:",
-        error instanceof Error ? error.message : String(error),
-      );
+      logFeed("warn", "Store rehydration failed", {
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -178,6 +232,7 @@ export class PayloadFeedStore implements FeedStore {
       },
       limit: 1,
     });
+    const existingDoc = existing.docs[0];
     const data = {
       source: sourceId,
       feedSource: entry.source,
@@ -185,22 +240,29 @@ export class PayloadFeedStore implements FeedStore {
       canonicalUrl: entry.url,
       title: entry.title,
       excerpt: entry.summary,
+      // Licensed thumbnails only (§13.4): rights recorded with the image.
+      ...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {}),
+      ...(entry.imageRights ? { imageRights: entry.imageRights } : {}),
       publishedAtSource: entry.publishedAt,
       fetchedAt: isoNow,
       isEvent: false,
       contentHash: contentHashOf(entry),
       revision: result.revision,
-      firstSeenAt: result.action === "inserted" ? isoNow : existing.docs[0]?.firstSeenAt,
+      firstSeenAt: result.action === "inserted" ? isoNow : existingDoc?.firstSeenAt,
       lastSeenAt: isoNow,
     };
-    if (existing.docs[0]?.id !== undefined) {
+    if (existingDoc?.id !== undefined) {
+      // Preserve editorial moderation state across refreshes (§13.4).
       await payload.update({
         collection: "imported-items",
-        id: existing.docs[0].id,
+        id: existingDoc.id,
         data,
       });
     } else {
-      await payload.create({ collection: "imported-items", data });
+      await payload.create({
+        collection: "imported-items",
+        data: { ...data, moderationState: "review" },
+      });
     }
   }
 
@@ -221,6 +283,7 @@ export class PayloadFeedStore implements FeedStore {
       },
       limit: 1,
     });
+    const existingDoc = existing.docs[0];
     const data = {
       title: entry.title,
       summary: entry.summary ?? entry.title,
@@ -233,22 +296,28 @@ export class PayloadFeedStore implements FeedStore {
       bookingUrl: entry.url || undefined,
       allDay: entry.allDay,
       cancelled: entry.cancelled,
-      visibility: "public",
-      status: "draft", // imported events await editorial review
       slug: `imported-${externalId}`.slice(0, 240).replace(/[^\w-]+/g, "-"),
       contentHash: contentHashOf(entry),
       revision: result.revision,
-      firstSeenAt: result.action === "inserted" ? isoNow : existing.docs[0]?.firstSeenAt,
+      firstSeenAt: result.action === "inserted" ? isoNow : existingDoc?.firstSeenAt,
       lastSeenAt: isoNow,
     };
-    if (existing.docs[0]?.id !== undefined) {
+    if (existingDoc?.id !== undefined) {
+      // Preserve editorial status/visibility across refreshes (§13.4).
       await payload.update({
         collection: "events",
-        id: existing.docs[0].id,
+        id: existingDoc.id,
         data,
       });
     } else {
-      await payload.create({ collection: "events", data });
+      await payload.create({
+        collection: "events",
+        data: {
+          ...data,
+          visibility: "public",
+          status: "draft", // imported events await editorial review
+        },
+      });
     }
   }
 
@@ -270,10 +339,12 @@ export class PayloadFeedStore implements FeedStore {
       collection: "sources",
       data: {
         name: source,
+        feedSourceId: source,
         level: row.level,
         endpointUrl: row.endpointUrl,
         format: row.format,
         status: "active",
+        enabled: true,
       },
     });
     if (created.id === undefined) throw new Error(`Sources create returned no id for ${source}`);
@@ -307,13 +378,19 @@ export function storedFromImportedItem(doc: PayloadDoc): StoredEntry | undefined
     publishedAt: publishedAtSource,
     ...(typeof doc.excerpt === "string" ? { summary: doc.excerpt } : {}),
     externalId,
+    // Unlicensed thumbnails are not rehydrated (§13.4).
+    ...(typeof doc.imageUrl === "string" && typeof doc.imageRights === "string"
+      ? { imageUrl: doc.imageUrl, imageRights: doc.imageRights }
+      : {}),
   };
+  const moderationState = fromPayloadModeration(doc.moderationState);
   return {
     entry,
     contentHash,
     revision: typeof doc.revision === "number" ? doc.revision : 0,
     firstSeenAt: typeof doc.firstSeenAt === "string" ? doc.firstSeenAt : publishedAtSource,
     lastSeenAt: typeof doc.lastSeenAt === "string" ? doc.lastSeenAt : publishedAtSource,
+    ...(moderationState ? { moderationState } : {}),
   };
 }
 
@@ -342,17 +419,26 @@ export function storedFromEventDoc(doc: PayloadDoc): StoredEntry | undefined {
     startAt: startDate,
     ...(typeof doc.endDate === "string" ? { endAt: doc.endDate } : {}),
     allDay: doc.allDay === true,
-    visibility: "public",
+    visibility: doc.visibility === "private" ? "internal" : "public",
     cancelled: doc.cancelled === true,
     externalId,
     ...(typeof doc.venue === "string" ? { location: doc.venue } : {}),
   };
+  // Editorial state survives rehydration: published+public → approved,
+  // hidden/private → hidden, otherwise pending.
+  const moderationState =
+    doc.status === "published" && doc.visibility !== "private"
+      ? ("approved" as const)
+      : doc.status === "draft" && doc.visibility === "private"
+        ? ("hidden" as const)
+        : undefined;
   return {
     entry,
     contentHash,
     revision: typeof doc.revision === "number" ? doc.revision : 0,
     firstSeenAt: typeof doc.firstSeenAt === "string" ? doc.firstSeenAt : startDate,
     lastSeenAt: typeof doc.lastSeenAt === "string" ? doc.lastSeenAt : startDate,
+    ...(moderationState ? { moderationState } : {}),
   };
 }
 
@@ -362,4 +448,16 @@ async function defaultPayload(): Promise<PayloadLike> {
   const { default: config } = await import("../../payload/payload.config");
   const payload = await getPayload({ config });
   return payload as unknown as PayloadLike;
+}
+
+/**
+ * Shared lazy Payload handle for job-side reads (source configs, §13.3).
+ * Returns null when the database is unreachable so callers can fall back.
+ */
+export async function feedPayload(): Promise<PayloadLike | null> {
+  try {
+    return await defaultPayload();
+  } catch {
+    return null;
+  }
 }

@@ -1,9 +1,9 @@
-import { createDistrictCalendarAdapter } from "../lib/feeds/district-calendar-adapter";
-import { createRssAdapter } from "../lib/feeds/rss-adapter";
+import { buildAdaptersFromConfigs, DEFAULT_SOURCE_CONFIGS, mergeSourceConfigs, type SourceConfig } from "../lib/feeds/source-config";
 import { InMemoryFeedStore, type FeedStore } from "../lib/feeds/store";
-import { PayloadFeedStore } from "../lib/feeds/payload-store";
+import { PayloadFeedStore, feedPayload } from "../lib/feeds/payload-store";
 import { LastGoodCache } from "../lib/feeds/cache";
 import { runFeedSync, type WorkerRunReport } from "../lib/feeds/worker";
+import { logFeed } from "../lib/feeds/log";
 import type { FeedAdapter } from "../lib/feeds/adapter";
 
 /**
@@ -12,6 +12,11 @@ import type { FeedAdapter } from "../lib/feeds/adapter";
  * Triggered by the scheduler (cron route /api/cron/feeds or the
  * scripts/schedule-feeds.ts worker); the lock in runFeedSync makes
  * overlapping runs safe.
+ *
+ * Source definitions are config-driven (§13.3): the Payload `sources`
+ * collection is merged over DEFAULT_SOURCE_CONFIGS; disabled/paused
+ * sources are not synced. The server-side host allowlist stays
+ * independent of CMS fields (source-config.ts).
  */
 
 export const NEWS_INTERVAL_MS = 60 * 60 * 1000; // hourly
@@ -22,7 +27,9 @@ export type FeedKind = "news" | "events";
 
 let sharedStore: FeedStore | undefined;
 let sharedCache: LastGoodCache | undefined;
-let sharedAdapters: FeedAdapter[] | undefined;
+/** Adapters are memoised per resolved-config signature so conditional-GET
+ *  state (ETag/Last-Modified) survives across runs (W3 code-review M6). */
+let sharedAdapters: { key: string; adapters: FeedAdapter[] } | undefined;
 
 /**
  * Durable store seam (W3 blocker 3): news/items land in the Payload
@@ -41,23 +48,48 @@ export function getFeedCache(): LastGoodCache {
 }
 
 /**
- * Adapters are built once and reused (W3 code-review M6): the per-adapter
- * conditional-GET closure (ETag/Last-Modified) must survive across runs or
- * every sync refetches the full feed.
+ * Resolve source configs: Payload `sources` rows merged over defaults.
+ * Falls back to defaults when the CMS is unreachable (logged once).
+ */
+export async function getSourceConfigs(): Promise<SourceConfig[]> {
+  try {
+    const payload = await feedPayload();
+    if (!payload) return [...DEFAULT_SOURCE_CONFIGS];
+    const { docs } = await payload.find({
+      collection: "sources",
+      limit: 200,
+      pagination: false,
+    });
+    return mergeSourceConfigs(docs);
+  } catch (error) {
+    logFeed("warn", "Source config load failed, using defaults", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return [...DEFAULT_SOURCE_CONFIGS];
+  }
+}
+
+/**
+ * Adapters for the resolved configs, memoised by config signature so the
+ * per-adapter conditional-GET closure survives across runs.
+ */
+export async function getAdapters(): Promise<FeedAdapter[]> {
+  const configs = await getSourceConfigs();
+  const key = JSON.stringify(
+    configs.map((c) => [c.id, c.kind, c.url, c.enabled]),
+  );
+  if (sharedAdapters && sharedAdapters.key === key) return sharedAdapters.adapters;
+  const adapters = buildAdaptersFromConfigs(configs);
+  sharedAdapters = { key, adapters };
+  return adapters;
+}
+
+/**
+ * Default adapters (no CMS): the three registered sources. Kept for
+ * tests and as the fallback when config resolution is unavailable.
  */
 export function buildAdapters(): FeedAdapter[] {
-  sharedAdapters ??= [
-    createRssAdapter({
-      source: "rotary-international",
-      url: "https://www.rotary.org/rss.xml",
-    }),
-    createRssAdapter({
-      source: "rotary-gbi",
-      url: "https://www.rotarygbi.org/feed/",
-    }),
-    createDistrictCalendarAdapter(),
-  ];
-  return sharedAdapters;
+  return buildAdaptersFromConfigs(DEFAULT_SOURCE_CONFIGS);
 }
 
 export interface RunFeedsOptions {
@@ -67,7 +99,7 @@ export interface RunFeedsOptions {
 
 export async function runFeeds(options: RunFeedsOptions = {}): Promise<WorkerRunReport[]> {
   const kinds = options.kinds;
-  const adapters = buildAdapters().filter(
+  const adapters = (await getAdapters()).filter(
     (adapter) => !kinds || kinds.includes(adapter.kind),
   );
   return runFeedSync({
@@ -76,3 +108,5 @@ export async function runFeeds(options: RunFeedsOptions = {}): Promise<WorkerRun
     cache: getFeedCache(),
   });
 }
+
+// Re-exported for the scheduler's kind filtering convenience.
