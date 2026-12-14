@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import { submitVolunteer } from "@/lib/forms/actions";
@@ -14,6 +16,15 @@ export default function VolunteerPage() {
   const opportunities = OPPORTUNITIES.filter((o) => o.type === "volunteering");
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/get-involved", label: "Get Involved" },
+            { label: "Volunteer" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Volunteer with us"
         lede="You don't need to be a Rotarian to help — pond digs, bulb planting, Fayre helpers and clean-up crews all welcome."
@@ -56,6 +67,14 @@ export default function VolunteerPage() {
             />
           </div>
         </section>
+      <RelatedLinks
+        title="Other ways in"
+        links={[
+          { href: "/get-involved/join", label: "Join or visit" },
+          { href: "/get-involved/support", label: "Support our work" },
+          { href: "/get-involved", label: "All ways to get involved" },
+        ]}
+      />
       </div>
     </>
   );

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
 import { CLUB } from "@/lib/content/site";
@@ -12,6 +14,14 @@ export const metadata: Metadata = {
 export default function CharitableTrustPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { label: "Our Charitable Trust" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Kimbolton Castle Rotary Club Charitable Trust"
         lede={`Registered charity no. ${CLUB.charity.registeredCharityNumber}. The charitable arm of the club.`}
@@ -58,6 +68,14 @@ export default function CharitableTrustPage() {
             </Link>
           </p>
         </section>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/charitable-trust/reports", label: "Trust reports" },
+          { href: "/country-fayre", label: "The Country Fayre" },
+          { href: "/our-work/impact", label: "Our impact" },
+        ]}
+      />
       </div>
     </>
   );

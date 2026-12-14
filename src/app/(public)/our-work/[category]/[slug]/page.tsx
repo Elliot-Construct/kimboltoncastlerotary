@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { AREAS_OF_WORK, type AreaOfWorkSlug } from "@/lib/content/site";
-import { PROJECTS, getProject } from "@/lib/content/data";
+import { getProjectBySlug } from "@/lib/content/access";
+import { PROJECTS } from "@/lib/content/data";
 
 interface Props {
   params: Promise<{ category: string; slug: string }>;
@@ -21,8 +24,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { category, slug } = await params;
-  const project = getProject(category, slug);
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
   return {
     title: project?.title ?? "Project",
     description: project?.summary,
@@ -31,36 +34,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { category, slug } = await params;
-  const project = getProject(category, slug);
-  if (!project) notFound();
+  const project = await getProjectBySlug(slug);
+  if (!project || project.category !== category) notFound();
 
   const area = AREAS_OF_WORK.find((a) => a.slug === project.category);
+  const related = PROJECTS.filter(
+    (p) => p.category === project.category && p.slug !== project.slug,
+  ).slice(0, 3);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <ol className="flex flex-wrap gap-1">
-          <li>
-            <Link href="/our-work" className="hover:underline">
-              Our Work
-            </Link>
-          </li>
-          {area ? (
-            <>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link href={`/our-work/${area.slug}`} className="hover:underline">
-                  {CATEGORY_TITLES[area.slug]}
-                </Link>
-              </li>
-            </>
-          ) : null}
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-foreground">
-            {project.title}
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/our-work", label: "Our Work" },
+          ...(area
+            ? [{ href: `/our-work/${area.slug}`, label: CATEGORY_TITLES[area.slug] }]
+            : []),
+          { label: project.title },
+        ]}
+      />
 
       <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
         {project.title}
@@ -92,6 +85,17 @@ export default async function ProjectPage({ params }: Props) {
           <Link href="/contact">Ask us about it</Link>
         </Button>
       </div>
+
+      <RelatedLinks
+        title="Related projects"
+        links={[
+          ...related.map((p) => ({
+            href: `/our-work/${p.category}/${p.slug}`,
+            label: p.title,
+          })),
+          { href: `/our-work/${project.category}`, label: `All ${CATEGORY_TITLES[project.category]} projects` },
+        ]}
+      />
     </article>
   );
 }

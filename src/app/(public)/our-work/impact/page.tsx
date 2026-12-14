@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { IMPACT_RECORDS } from "@/lib/content/data";
 
@@ -11,6 +13,15 @@ export const metadata: Metadata = {
 export default function ImpactPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/our-work", label: "Our Work" },
+            { label: "Impact" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Our impact"
         lede="Who we support and what has been verified. We publish dated, source-backed figures only — no invented statistics."
@@ -45,6 +56,13 @@ export default function ImpactPage() {
           </a>
           .
         </p>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/our-work", label: "All our work" },
+          { href: "/charitable-trust/reports", label: "Trust reports" },
+        ]}
+      />
       </div>
     </>
   );

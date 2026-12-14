@@ -3,19 +3,23 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PRIMARY_NAV, EXTERNAL_LINKS } from "@/lib/content/site";
+import { CONTACT_CTA, PRIMARY_NAV, EXTERNAL_LINKS } from "@/lib/content/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Site header per PLAN §4 homepage item 1: authorised logo, simple nav,
- * visible Get Involved CTA, responsive keyboard-friendly menu.
- * Country Fayre appears as a prominent feature link, not nav competition.
+ * Site header per the W5 brief §6: logo (links home), exactly four primary
+ * nav links (About Us, Our Work, News & Events, Get Involved), a Contact CTA
+ * button, and a mobile menu with the same structure. No Home item, no
+ * dropdowns or mega menus. The active page is marked with aria-current and a
+ * visible underline so the indicator is never colour-only.
  */
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
 
   React.useEffect(() => {
     if (!open) return;
@@ -29,13 +33,28 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const linkClass = (href: string) =>
+    cn(
+      "py-1 text-sm text-charcoal transition-colors hover:text-brand-navy",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
+      isActive(href) &&
+        "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-4",
+    );
+
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-3 font-semibold text-deep-navy">
+        <Link
+          href="/"
+          className="flex items-center gap-3 font-semibold text-deep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+          aria-label="Kimbolton Castle Rotary Club — home"
+        >
           <Image
             src="/brand/kimbolton-castle-rotary-logo.svg"
-            alt="Kimbolton Castle Rotary Club"
+            alt=""
             width={139}
             height={48}
             priority
@@ -49,12 +68,13 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-4 text-sm">
+          <ul className="flex items-center gap-5">
             {PRIMARY_NAV.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
-                  className="text-charcoal hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className={linkClass(href)}
                 >
                   {label}
                 </Link>
@@ -64,14 +84,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/country-fayre"
-            className="hidden rounded-full border border-brand-gold px-3 py-1.5 text-sm font-medium text-deep-navy hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue md:inline-block"
-          >
-            Country Fayre
-          </Link>
           <Button asChild className="hidden sm:inline-flex">
-            <Link href="/get-involved">Get Involved</Link>
+            <Link href={CONTACT_CTA.href}>{CONTACT_CTA.label}</Link>
           </Button>
           <Button
             ref={toggleRef}
@@ -98,7 +112,14 @@ export function SiteHeader() {
               <li key={href} className="border-b border-border/60 last:border-0">
                 <Link
                   href={href}
-                  className="block py-2.5 text-sm text-charcoal hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className={cn(
+                    "block py-2.5 text-sm",
+                    isActive(href)
+                      ? "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-4"
+                      : "text-charcoal hover:text-brand-navy",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
+                  )}
                   onClick={() => setOpen(false)}
                 >
                   {label}
@@ -107,11 +128,11 @@ export function SiteHeader() {
             ))}
             <li className="py-2.5">
               <Link
-                href="/country-fayre"
-                className="block text-sm font-medium text-brand-navy"
+                href={CONTACT_CTA.href}
+                className="block text-sm font-medium text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                 onClick={() => setOpen(false)}
               >
-                Country Fayre ↗
+                {CONTACT_CTA.label}
               </Link>
             </li>
           </ul>

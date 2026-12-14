@@ -65,12 +65,16 @@ test.describe("News hub", () => {
     page,
   }) => {
     await page.goto("/");
-    const section = page.getByRole("region", { name: /News & Stories/i })
-      .or(page.locator("section[aria-labelledby='news-heading']"));
-    const firstGrid = section.locator("div.grid").first();
-    const firstBadge = firstGrid.locator("span.rounded-full").first();
-    await expect(firstBadge).toHaveText("Club");
-    // Wider headlines sit below a dedicated heading.
-    await expect(section.getByRole("heading", { name: "Beyond the club" })).toBeAttached();
+    const section = page
+      .getByRole("region", { name: /What's on/i })
+      .or(page.locator("section[aria-labelledby='events-heading']"));
+    // Latest club news sits under its own heading, linked club-first.
+    await expect(
+      section.getByRole("heading", { name: "Latest club news" }),
+    ).toBeAttached();
+    const firstLink = section
+      .getByRole("heading", { name: "Latest club news" })
+      .locator("xpath=following-sibling::ul[1]/li[1]//a");
+    await expect(firstLink).toHaveAttribute("href", /^\/news\//);
   });
 });

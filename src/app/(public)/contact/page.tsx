@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import { submitContact } from "@/lib/forms/actions";
@@ -12,6 +14,14 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { label: "Contact" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Contact us"
         lede="Questions, visit requests, or just curiosity — this is the easiest way to reach us."
@@ -56,6 +66,13 @@ export default function ContactPage() {
             />
           </div>
         </section>
+      <RelatedLinks
+        title="Other routes"
+        links={[
+          { href: "/get-involved", label: "Get involved" },
+          { href: "/about/meetings", label: "Meetings and visits" },
+        ]}
+      />
       </div>
     </>
   );

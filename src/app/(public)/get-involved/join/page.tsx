@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { PageHeader } from "@/components/sections/page-header";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import { submitJoin } from "@/lib/forms/actions";
@@ -12,6 +14,15 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/get-involved", label: "Get Involved" },
+            { label: "Join or visit" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="Join or visit"
         lede="No pressure, no suit required. Come to a meeting, ask us anything, or tell us you&apos;d like to join."
@@ -73,6 +84,14 @@ export default function JoinPage() {
             />
           </div>
         </section>
+      <RelatedLinks
+        title="Other ways in"
+        links={[
+          { href: "/get-involved/volunteer", label: "Volunteer" },
+          { href: "/get-involved/support", label: "Support our work" },
+          { href: "/get-involved", label: "All ways to get involved" },
+        ]}
+      />
       </div>
     </>
   );

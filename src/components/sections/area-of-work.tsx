@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ProjectCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { AREAS_OF_WORK, type AreaOfWorkSlug } from "@/lib/content/site";
 import { projectsByCategory } from "@/lib/content/data";
 
@@ -19,6 +21,15 @@ export function AreaOfWorkPage({
 
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { href: "/our-work", label: "Our Work" },
+            { label: area.title },
+          ]}
+        />
+      </div>
       <PageHeader title={area.title} lede={intro} />
       <div className="mx-auto max-w-6xl px-4 py-12">
         <nav aria-label="Areas of work" className="mb-8 flex flex-wrap gap-2">
@@ -55,6 +66,14 @@ export function AreaOfWorkPage({
             see <Link href="/our-work" className="text-brand-blue hover:underline">all our work</Link>.
           </p>
         )}
+        <RelatedLinks
+          title="More from our work"
+          links={[
+            { href: "/our-work", label: "All our work" },
+            { href: "/our-work/impact", label: "Our impact" },
+            { href: "/get-involved", label: "Get involved" },
+          ]}
+        />
       </div>
     </>
   );

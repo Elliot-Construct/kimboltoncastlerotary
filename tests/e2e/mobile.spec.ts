@@ -43,7 +43,7 @@ test.describe("Mobile @mobile", () => {
       site.mobileNav.getByRole("link", { name: "About Us" }),
     ).toBeVisible();
     await expect(
-      site.mobileNav.getByRole("link", { name: "News & Stories" }),
+      site.mobileNav.getByRole("link", { name: "News & Events" }),
     ).toBeVisible();
     // Toggle state is exposed for assistive tech.
     await expect(site.mobileMenuButton).toHaveAttribute("aria-expanded", "true");

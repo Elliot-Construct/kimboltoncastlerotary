@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/sections/page-header";
 import { EXTERNAL_LINKS } from "@/lib/content/site";
@@ -12,6 +14,14 @@ export const metadata: Metadata = {
 export default function CountryFayrePage() {
   return (
     <>
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Home" },
+            { label: "Country Fayre" },
+          ]}
+        />
+      </div>
       <PageHeader
         title="The Country Fayre"
         lede="Eastern England&apos;s biggest classic car meeting and country fayre, held in the grounds of Kimbolton Castle."
@@ -54,6 +64,14 @@ export default function CountryFayrePage() {
             <a href="/charitable-trust">About the Charitable Trust</a>
           </Button>
         </div>
+      <RelatedLinks
+        title="Keep exploring"
+        links={[
+          { href: "/charitable-trust", label: "Our Charitable Trust" },
+          { href: "/news-and-events", label: "News & Events" },
+          { href: "/whats-on", label: "What's On calendar" },
+        ]}
+      />
       </div>
     </>
   );

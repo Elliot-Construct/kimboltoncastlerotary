@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { NEWS, getNews } from "@/lib/content/data";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { RelatedLinks } from "@/components/sections/related-links";
+import { getNewsBySlug, getPublishedNews } from "@/lib/content/access";
+import { NEWS } from "@/lib/content/data";
 import { formatDate } from "@/lib/format";
 
 interface Props {
@@ -15,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const item = getNews(slug);
+  const item = await getNewsBySlug(slug);
   return {
     title: item?.title ?? "News",
     description: item?.summary,
@@ -24,8 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewsArticlePage({ params }: Props) {
   const { slug } = await params;
-  const item = getNews(slug);
+  const item = await getNewsBySlug(slug);
   if (!item) notFound();
+
+  const related = (await getPublishedNews())
+    .filter((n) => n.slug !== slug && n.source === "club")
+    .slice(0, 3);
 
   // External items link out to the original site; no duplicate indexable page.
   if (item.source !== "club" && item.url) {
@@ -51,11 +58,14 @@ export default async function NewsArticlePage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/news" className="hover:underline">
-          ← News &amp; Stories
-        </Link>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { href: "/", label: "Home" },
+          { href: "/news-and-events", label: "News & Events" },
+          { href: "/news", label: "News & Stories" },
+          { label: item.title },
+        ]}
+      />
       <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
         {item.title}
       </h1>
@@ -69,6 +79,14 @@ export default async function NewsArticlePage({ params }: Props) {
           <Link href="/contact">Get in touch about this story</Link>
         </Button>
       </div>
+
+      <RelatedLinks
+        title="More club news"
+        links={[
+          ...related.map((n) => ({ href: `/news/${n.slug}`, label: n.title })),
+          { href: "/news", label: "All news & stories" },
+        ]}
+      />
     </article>
   );
 }
