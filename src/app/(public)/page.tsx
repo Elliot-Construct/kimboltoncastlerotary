@@ -104,8 +104,9 @@ export default function HomePage() {
             Charitable impact
           </h2>
           <p className="mt-3 max-w-prose text-charcoal">
-            The Country Fayre raised over £27,000 for local young people&apos;s
-            causes last year (Kimbolton Country Fayre, official site).
+            The Country Fayre raised more than £30,000 for local young
+            people&apos;s causes in 2026 (Kimbolton Country Fayre, official
+            site).
             Verified, dated figures for club and trust projects are published
             as trustees approve them — we don&apos;t publish numbers we can&apos;t
             stand behind.

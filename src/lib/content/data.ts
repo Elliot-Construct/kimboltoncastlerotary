@@ -219,30 +219,20 @@ export const NEWS: NewsItem[] = [
     slug: "district-quiz-champions",
     title: "District quiz champions",
     summary:
-      "The club's quiz team crowned district champions — legacy story migrated from the Country Fayre site.",
+      "The club's quiz team crowned district champions — final on 9 April 2025 at Peterborough Milton Golf Club; legacy story migrated from the Country Fayre site.",
     source: "club",
     sourceLabel: "Kimbolton Castle Rotary Club",
-    publishedAt: "2026-11-14",
+    publishedAt: "2025-04-09",
     topic: "Club life",
   },
   {
     slug: "alex-tudor-charter-night",
     title: "Alex Tudor charter night",
     summary:
-      "Charter night celebrations with the district, including a charter dinner in Alex Tudor's honour.",
+      "Charter night celebrations with the district, including a charter dinner at Kimbolton Castle on 28 May 2026 in Alex Tudor's honour.",
     source: "club",
     sourceLabel: "Kimbolton Castle Rotary Club",
-    publishedAt: "2026-10-03",
-    topic: "Club life",
-  },
-  {
-    slug: "burns-night-2027",
-    title: "Burns Night returns",
-    summary:
-      "The club's Burns Night supper returns with haggis, neeps and tatties and a programme of Robert Burns readings.",
-    source: "club",
-    sourceLabel: "Kimbolton Castle Rotary Club",
-    publishedAt: "2026-12-01",
+    publishedAt: "2026-05-28",
     topic: "Club life",
   },
   {
@@ -284,38 +274,21 @@ export const EVENTS: ClubEvent[] = [
   {
     slug: "weekly-meeting",
     title: "Weekly club meeting",
-    startsAt: "2026-12-15",
-    venue: "Kimbolton (venue confirmed on the meetings page)",
+    startsAt: "2026-12-17",
+    venue:
+      "Thursday evenings, alternating: The Snooty Tavern, Great Staughton / Grafham Water Sailing Club, Perry",
     description:
-      "The club's regular weekly meeting: speakers, club business and fellow Rotarians. Visitors are always welcome — arrange a visit through the contact form.",
+      "The club meets on Thursday evenings at two alternative venues: The Snooty Tavern in Great Staughton and Grafham Water Sailing Club in Perry. Visitors are welcome without cost or obligation — please contact the club beforehand so someone can meet you and confirm the venue for that week.",
     category: "meeting",
-    accessibility: "Ground-floor venue; access details confirmed with the meetings page.",
-  },
-  {
-    slug: "burns-night-supper",
-    title: "Burns Night supper",
-    startsAt: "2027-01-25",
-    venue: "Kimbolton",
-    description:
-      "Traditional Burns Supper with haggis, neeps and tatties, poetry and song. Tickets via the club.",
-    category: "social",
-  },
-  {
-    slug: "charter-dinner",
-    title: "Charter dinner",
-    startsAt: "2027-02-06",
-    venue: "Kimbolton",
-    description:
-      "The club's charter dinner celebrating the club's founding, with district guests.",
-    category: "social",
+    accessibility: "Ground-floor venues; access details confirmed with the club before your visit.",
   },
   {
     slug: "country-fayre-2027",
     title: "Country Fayre & Classic Car Show",
-    startsAt: "2027-07-18",
+    startsAt: "2027-07-11",
     venue: "Kimbolton Castle grounds (Kimbolton School)",
     description:
-      "The annual Country Fayre, organised by the club's charitable trust with Bedford Castle Rotary Club. Official tickets and information at kimboltoncountryfayre.com.",
+      "The annual Country Fayre, organised by Kimbolton Castle Rotary Club Charitable Trust (Registered Charity No 1202957). Bedford Castle Rotary Club provides volunteers, as do other clubs, and organises the raffle. Sporting Bears Motor Club provides the classic car element and receives a proportion of net proceeds for their children's charities. Official tickets and information at kimboltoncountryfayre.com.",
     category: "fundraiser",
     bookingUrl: "https://kimboltoncountryfayre.com",
     accessibility: "Blue badge parking and pedestrian entrance details on the Fayre site map.",

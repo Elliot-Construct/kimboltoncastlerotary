@@ -41,7 +41,7 @@ describe("content helpers", () => {
   });
 
   it("finds events by slug", () => {
-    expect(getEvent("burns-night-supper")?.category).toBe("social");
+    expect(getEvent("country-fayre-2027")?.category).toBe("fundraiser");
     expect(getEvent("nope")).toBeUndefined();
   });
 

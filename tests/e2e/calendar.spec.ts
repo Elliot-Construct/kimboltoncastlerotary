@@ -25,7 +25,7 @@ test.describe("What's On calendar", () => {
 
   test("past view separates past events from upcoming", async ({ page }) => {
     await calendar.goto("past");
-    // All seeded events start on/after 2026-12-15, so the past view is empty.
+    // All seeded events start on/after 2026-12-17, so the past view is empty.
     await expect(page.getByText("No events match these filters.")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Weekly club meeting" }),
