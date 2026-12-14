@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { NEWS } from "@/lib/content/data";
 import { getFirstPartyNews } from "@/lib/feeds/syndication";
+import type { FirstPartyNewsItem } from "@/lib/feeds/syndication";
 import { toRfc822 } from "@/lib/feeds/time";
 import { SITE_URL, siteUrl } from "@/lib/site";
 
@@ -9,10 +11,13 @@ import { SITE_URL, siteUrl } from "@/lib/site";
  *
  * Approved, published FIRST-PARTY club news only; imported external
  * content never appears here (it lives on the /news hub with
- * attribution). Local-only: never fetches upstream at request time.
- * Correct MIME, stable GUIDs per entry, and an X-Freshness header that
- * goes stale/failed when the CMS query fails and last-good data is
- * served (§13.6).
+ * attribution). Static first-party club stories from the content
+ * registry are merged in with the same local-first rule as the news
+ * hub (CMS wins on slug collision), so the feed is never empty while
+ * club stories exist. Local-only: never fetches upstream at request
+ * time. Correct MIME, stable GUIDs per entry, and an X-Freshness
+ * header that goes stale/failed when the CMS query fails and
+ * last-good data is served (§13.6).
  */
 
 function escapeXml(value: string): string {
@@ -28,13 +33,38 @@ function stableGuid(slug: string): string {
   return `kimboltoncastlerotary:news:${slug}`;
 }
 
+/** Static registry club stories → feed items (local-first fallback). */
+export function staticNewsToFeedItems(): FirstPartyNewsItem[] {
+  return NEWS.filter((n) => n.source === "club").map((n) => ({
+    slug: n.slug,
+    title: n.title,
+    summary: n.summary,
+    publishedAt: n.publishedAt,
+    url: `/news/${n.slug}`,
+    ...(n.author ? { author: n.author } : {}),
+  }));
+}
+
+/**
+ * Local-first merge (mirrors the news hub): CMS news is authoritative;
+ * static club stories fill in for slugs the CMS does not serve.
+ * Newest first.
+ */
+export function mergeFirstPartyNews(cmsItems: FirstPartyNewsItem[]): FirstPartyNewsItem[] {
+  const cmsSlugs = new Set(cmsItems.map((n) => n.slug));
+  const staticItems = staticNewsToFeedItems().filter((n) => !cmsSlugs.has(n.slug));
+  return [...cmsItems, ...staticItems].sort((a, b) =>
+    Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+  );
+}
+
 export async function GET(): Promise<Response> {
   await connection(); // per-request rendering; CMS contents change with publication
-  const { items, freshness } = await getFirstPartyNews();
+  const { items: cmsItems, freshness } = await getFirstPartyNews();
+  const items = mergeFirstPartyNews(cmsItems);
   const now = new Date();
 
   const xmlItems = items
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, 50)
     .map((item) => {
       const guid = stableGuid(item.slug);

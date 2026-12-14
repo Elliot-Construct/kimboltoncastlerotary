@@ -1,7 +1,11 @@
 import { connection } from "next/server";
 
+import type { ClubEvent } from "@/lib/content/data";
+import { upcomingEvents } from "@/lib/content/data";
 import { getFirstPartyEvents } from "@/lib/feeds/syndication";
+import type { FirstPartyEvent } from "@/lib/feeds/syndication";
 import { toIcsDate, toIcsDateNextDay, toIcsUtc } from "@/lib/feeds/time";
+import { todayIso } from "@/lib/format";
 import { SITE_DOMAIN } from "@/lib/site";
 
 /**
@@ -9,12 +13,52 @@ import { SITE_DOMAIN } from "@/lib/site";
  * (§13.7, ADR-0004).
  *
  * Approved, published, PUBLIC first-party club events only; imported
- * external content and private events never appear here. RFC 5545: UID
- * per event (stable), DTSTAMP at generation time, proper text escaping,
- * cancelled events emitted with STATUS:CANCELLED so clients can remove
- * them. X-Freshness goes stale/failed when the CMS query fails and
- * last-good data is served (§13.6).
+ * external content and private events never appear here. Static
+ * first-party EVENTS from the content registry are merged in with the
+ * same local-first rule as /whats-on (CMS events win on slug collision),
+ * so the feed is never empty while the registry holds upcoming club
+ * dates. RFC 5545: UID per event (stable), DTSTAMP at generation time,
+ * proper text escaping, cancelled events emitted with STATUS:CANCELLED
+ * so clients can remove them. X-Freshness goes stale/failed when the
+ * CMS query fails and last-good data is served (§13.6).
  */
+
+/**
+ * Static registry event → feed event. Registry dates are calendar dates
+ * (YYYY-MM-DD), so they emit as RFC 5545 all-day values.
+ */
+export function staticEventToFeedEvent(event: ClubEvent): FirstPartyEvent {
+  return {
+    slug: event.slug,
+    title: event.title,
+    summary: event.description,
+    startAt: event.startsAt,
+    ...(event.endsAt ? { endAt: event.endsAt } : {}),
+    timezone: "Europe/London",
+    ...(event.venue ? { venue: event.venue } : {}),
+    ...(event.bookingUrl ? { url: event.bookingUrl } : {}),
+    allDay: true,
+    cancelled: event.cancelled === true,
+  };
+}
+
+/**
+ * Local-first merge (mirrors /whats-on): CMS events are authoritative;
+ * static registry events fill in for slugs the CMS does not serve.
+ * Soonest first.
+ */
+export function mergeFirstPartyEvents(
+  cmsEvents: FirstPartyEvent[],
+  today: string,
+): FirstPartyEvent[] {
+  const cmsSlugs = new Set(cmsEvents.map((e) => e.slug));
+  const staticEvents = upcomingEvents(today)
+    .filter((e) => !cmsSlugs.has(e.slug))
+    .map(staticEventToFeedEvent);
+  return [...cmsEvents, ...staticEvents].sort((a, b) =>
+    a.startAt.localeCompare(b.startAt),
+  );
+}
 
 /** RFC 5545 3.3.11 text escaping. */
 export function escapeIcsText(value: string): string {
@@ -58,7 +102,10 @@ export function foldIcsLine(line: string): string {
 
 export async function GET(): Promise<Response> {
   await connection(); // per-request rendering; CMS contents change with publication
-  const { items: events, freshness } = await getFirstPartyEvents();
+  const { items: cmsEvents, freshness } = await getFirstPartyEvents();
+  // Local-first merge with the static registry (same rule as /whats-on)
+  // so the feed is never empty while upcoming club dates exist.
+  const events = mergeFirstPartyEvents(cmsEvents, todayIso());
   const now = new Date();
   const dtstamp = toIcsUtc(now.toISOString());
 

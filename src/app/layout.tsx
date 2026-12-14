@@ -1,12 +1,4 @@
 import type { Metadata } from "next";
-import { Open_Sans } from "next/font/google";
-import "./globals.css";
-
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -18,12 +10,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * Pass-through root: each route group owns its html/body shell — (public)
- * renders the site shell, (payload) renders Payload's RootLayout. Nesting two
- * html/body trees breaks hydration, so the root must not render them itself.
+ * Pass-through root: each route group owns the html/body shell — (public)
+ * renders the site shell, (payload) renders Payload's RootLayout. The root
+ * must not render html/body or any wrapper element: a <div> here nests the
+ * groups' <html> inside a div, which is invalid HTML and breaks Payload
+ * admin hydration (React #418 + "html cannot be a child of div").
+ * The Open Sans font variable is applied per group on their <html> element.
  */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <div className={openSans.variable}>{children}</div>;
+  return children;
 }

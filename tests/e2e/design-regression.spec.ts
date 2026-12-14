@@ -1,0 +1,47 @@
+import { test, expect } from "@playwright/test";
+
+const ROUTES = [
+  "/", "/about", "/our-work", "/news-and-events", "/get-involved",
+  "/contact", "/news", "/whats-on", "/charitable-trust",
+  "/our-work/environment/end-plastic-soup", "/news/alex-tudor-charter-night",
+];
+
+test.describe("W6 §19 design regression", () => {
+  for (const route of ROUTES) {
+    test(`no broken images on ${route}`, async ({ page }) => {
+      await page.goto(route);
+      const broken = await page.$$eval("img", (imgs) =>
+        imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
+      );
+      expect(broken, `broken images: ${broken.join(", ")}`).toHaveLength(0);
+    });
+
+    test(`no horizontal overflow on ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route);
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(over).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test("no dev indicators in production", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("next-logo")).toHaveCount(0);
+  });
+
+  test("CTAs resolve", async ({ page }) => {
+    await page.goto("/");
+    for (const href of ["/get-involved/visit", "/our-work"]) {
+      const res = await page.request.get(href);
+      expect(res.status()).toBe(200);
+    }
+  });
+
+  test("reduced motion keeps hero visible", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+});

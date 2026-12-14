@@ -1,12 +1,20 @@
+import { Open_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
+import "../globals.css";
+
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 /** Public site shell: owns html/body + skip link for the (public) group. */
 export default function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${openSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
