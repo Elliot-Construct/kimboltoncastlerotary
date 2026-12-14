@@ -335,6 +335,49 @@ export async function getPublishedNews(options: AccessQueryOptions = {}): Promis
   }
 }
 
+/** Syndicated news from the imported-items collection, by source key. */
+export async function getImportedNews(source: "district" | "gbi" | "international", limit = 12): Promise<CmsNewsItem[]> {
+  const payload = await cms();
+  if (!payload) return [];
+  const sourceIds: Record<string, number[]> = {
+    district: [],
+    gbi: [2],
+    international: [1],
+  };
+  try {
+    const { docs } = await payload.find({
+      collection: "imported-items",
+      where: {
+        and: [
+          { visibility: { equals: "public" } },
+          { moderationState: { equals: "approved" } },
+          { isEvent: { equals: false } },
+          sourceIds[source].length ? { source: { in: sourceIds[source] } } : {},
+        ],
+      },
+      sort: "-publishedAtSource",
+      limit,
+      depth: 0,
+      pagination: false,
+    });
+    return docs
+      .map((doc) => ({
+        slug: `imported-${doc.id}`,
+        title: String(doc.title ?? ""),
+        summary: String(doc.excerpt ?? ""),
+        publishedAt: String(doc.publishedAtSource ?? ""),
+        source,
+        sourceLabel: source === "gbi" ? "Rotary GB&I" : source === "international" ? "Rotary International" : "District 1070",
+        url: String(doc.canonicalUrl ?? ""),
+        author: doc.authorCredit ? String(doc.authorCredit) : undefined,
+        image: doc.imageUrl ? { src: String(doc.imageUrl), alt: String(doc.title ?? "") } : undefined,
+      }))
+      .filter((item) => item.title && item.url);
+  } catch {
+    return [];
+  }
+}
+
 /** A single published news doc by slug, or null when absent/unpublished. */
 export async function getNewsBySlug(slug: string): Promise<CmsNewsItem | null> {
   if (!slug) return null;

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { NewsCard, EventCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
 import { AnimatedList } from "@/components/creative/animated-list";
-import { getPublishedNews, getPublicEvents } from "@/lib/content/access";
+import { getPublishedNews, getPublicEvents, getImportedNews } from "@/lib/content/access";
 import {
   EVENTS,
   newsBySource,
@@ -101,7 +101,7 @@ async function externalNews(): Promise<NewsItem[]> {
     const enabled = new Set(
       configs.filter((c) => c.enabled).map((c) => c.id),
     );
-    return entries
+    const fromStore = entries
       .filter((e) => e.entry.kind === "news")
       .filter((e) => e.moderationState === "approved")
       .filter((e) => enabled.has(e.entry.source))
@@ -120,6 +120,13 @@ async function externalNews(): Promise<NewsItem[]> {
         };
       })
       .filter((n): n is NewsItem => n !== null);
+    if (fromStore.length) return fromStore;
+    // Store cold or empty: read the durable imported-items collection directly.
+    const [gbi, intl] = await Promise.all([
+      getImportedNews("gbi"),
+      getImportedNews("international"),
+    ]);
+    return [...gbi, ...intl];
   } catch {
     return []; // Feed store cold: external section simply empty.
   }
