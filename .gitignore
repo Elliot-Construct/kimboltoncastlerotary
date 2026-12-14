@@ -42,3 +42,6 @@ next-env.d.ts
 
 playwright-report/
 test-results/
+
+u.json
+dev-server.log

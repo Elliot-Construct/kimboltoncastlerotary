@@ -158,3 +158,33 @@ fetching/SSRF (§14.4), forms (§14.5), infra headers (§14.6).
 ### Gates
 
 `npm run lint`, `npx tsc --noEmit`, `npm run test` — see commit message.
+
+---
+
+## W5H — independent verification (branch `w5/h`, 2026-12-14)
+
+Browser-based visual QA at 390/768/1440 px (`scripts/visual-qa.mjs`, 38 screenshots in
+`docs/design/screenshots/`), full gate run, and consolidation of the W5 requirement matrix.
+
+### Implemented and verified
+
+- Visual fixes: detail-route static fallback, local-first merges on /our-work, /news-and-events
+  and homepage, 44px mobile tap target, contact heading dedupe, join label entity.
+- Enum drift: `enum_*_status` lacked `review`; migration `20261214_023500` plus live
+  `ALTER TYPE … ADD VALUE 'review'` on all seven status enums; editorial-controls e2e green.
+- Gates: lint 0 errors, tsc clean, vitest 153/3, Playwright 69/1, build exit 0.
+
+### Awaiting external verification
+
+- F06 publisher permissions (RI / GB&I / District 1070); A08 Brand Center guidance + photography
+  approval; C09–C14 staging/DNS/monitoring; G0–G6 gate sign-offs.
+
+### Partial / deferred
+
+- Minor visual polish (hero caption clip at 768, credit contrast, footer case, 1440 nav gap).
+- MFA for admin (Payload 3 core lacks TOTP/WebAuthn) — documented in W5G.
+- Dependency audit highs (dompurify, happy-dom) transitive — re-check after bumps.
+
+### Not implemented
+
+- Production cutover and DNS changes (gated); combined wider-Rotary calendar feed (optional).
