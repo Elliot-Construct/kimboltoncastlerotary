@@ -9,6 +9,7 @@ import {
 } from "@/lib/forms/schemas";
 import { checkRateLimit } from "@/lib/forms/rate-limit";
 import { isSameOrigin } from "@/lib/forms/origin";
+import { clientIp } from "@/lib/forms/client-ip";
 import { sendEnquiryMail } from "@/lib/forms/mail";
 
 /**
@@ -32,21 +33,6 @@ export interface FormState {
 const RECIPIENT =
   process.env.FORM_RECIPIENT_EMAIL ?? "enquiries@kimboltoncastlerotaryclub.org";
 const SENDER = "website@kimboltoncastlerotaryclub.org";
-
-/**
- * Client IP for rate limiting: trust the LAST X-Forwarded-For entry — the
- * hop appended by our proxy — not the first, which any client can spoof
- * (W3 security #6 / code-review M15).
- */
-function clientIp(h: Headers): string {
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) {
-    const hops = forwarded.split(",");
-    const last = hops[hops.length - 1];
-    if (last && last.trim()) return last.trim();
-  }
-  return h.get("x-real-ip") ?? "unknown";
-}
 
 async function handleSubmit(
   formKey: FormKey,

@@ -9,6 +9,7 @@ import {
   summaryField,
 } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * Events (PLAN §5): public/private calendar with IANA time zone, venue,
@@ -33,7 +34,7 @@ export const Events: CollectionConfig = {
     updateRoles: ["administrator", "publisher", "events", "reviewer"],
   }),
   hooks: {
-    beforeValidate: [validateTimezone],
+    beforeValidate: [validateTimezone, enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

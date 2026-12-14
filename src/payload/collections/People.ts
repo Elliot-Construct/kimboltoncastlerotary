@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { contentAccess } from "../access";
 import { publishedAtField, slugField, statusField } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * People (PLAN §5): approved public name, role, term, optional
@@ -17,6 +18,7 @@ export const People: CollectionConfig = {
     updateRoles: ["administrator", "publisher", "reviewer"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

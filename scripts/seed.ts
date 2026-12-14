@@ -9,6 +9,7 @@
  *
  * Re-running updates existing records in place; it never duplicates.
  */
+import { randomBytes } from "node:crypto";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { buildConfig, getPayload } from "payload";
 import { SeedPages } from "../content/seed/index";
@@ -16,6 +17,17 @@ import type { SeedPageRecord } from "../content/seed/index";
 import { seedPages } from "../content/seed/records";
 
 const COLLECTION = SeedPages.slug;
+
+/** W5G §14.1: no committed dev credential fallback — DATABASE_URL is required. */
+function requireDatabaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      "DATABASE_URL is required (the committed dev fallback was removed in W5G §14.1).",
+    );
+  }
+  return url;
+}
 
 /**
  * The app's generated payload-types.ts only knows the collections in
@@ -44,13 +56,11 @@ async function main(): Promise<void> {
       collections: [SeedPages],
       db: postgresAdapter({
         pool: {
-          connectionString:
-            process.env.DATABASE_URL ??
-            "postgres://postgres:***@localhost:5435/kcr_dev",
+          connectionString: requireDatabaseUrl(),
         },
         push: true,
       }),
-      secret: process.env.PAYLOAD_SECRET ?? "dev-only-payload-secret",
+      secret: process.env.PAYLOAD_SECRET ?? `seed-ephemeral-${randomBytes(16).toString("hex")}`,
       serverURL: process.env.PAYLOAD_SERVERURL ?? "http://localhost:3000",
     }),
   })) as unknown as SeedLocalApi;

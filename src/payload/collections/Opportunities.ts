@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { contentAccess } from "../access";
 import { publishedAtField, slugField, statusField } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * Opportunities (PLAN §5): membership, volunteering and support
@@ -17,6 +18,7 @@ export const Opportunities: CollectionConfig = {
     updateRoles: ["administrator", "publisher", "contributor", "reviewer"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

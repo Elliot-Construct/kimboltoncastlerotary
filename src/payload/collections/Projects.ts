@@ -9,6 +9,7 @@ import {
   summaryField,
 } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * Projects (PLAN §5): project directory with category, dates, lifecycle
@@ -23,6 +24,7 @@ export const Projects: CollectionConfig = {
     updateRoles: ["administrator", "publisher", "contributor", "reviewer"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

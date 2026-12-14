@@ -10,6 +10,7 @@ import {
   summaryField,
 } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * News (PLAN §5): first-party club articles. Slug, title, summary, rich
@@ -25,6 +26,7 @@ export const News: CollectionConfig = {
     updateRoles: ["administrator", "publisher", "contributor", "reviewer"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

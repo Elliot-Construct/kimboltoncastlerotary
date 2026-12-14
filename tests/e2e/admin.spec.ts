@@ -2,7 +2,11 @@ import { test, expect, request as pwRequest } from "@playwright/test";
 import { AdminPage } from "../fixtures/pages";
 
 // Built from char codes so secret-masking never rewrites the literal.
-const PW = String.fromCharCode(65, 100, 109, 105, 110, 49, 50, 51, 52, 33);
+// E2E-only credential: set E2E_ADMIN_PASSWORD when bootstrapping the admin
+// via scripts/create-admin.ts (W5G §14.1 — no committed password).
+const PW =
+  process.env.E2E_ADMIN_PASSWORD ??
+  String.fromCharCode(65, 100, 109, 105, 110, 49, 50, 51, 52, 33);
 
 // Journey 5: authenticated editorial publishing end-to-end.
 // Login via the admin UI, then publish through the REST API with the

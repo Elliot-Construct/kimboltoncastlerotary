@@ -23,6 +23,14 @@ export type Role = (typeof ROLES)[number];
 type RoleCarrier = { roles?: Role[] } | null | undefined;
 
 /**
+ * Roles allowed to flip a document to `status: "published"` (W5G §14.2).
+ * Publication is a server-side privilege, not a body field: a contributor
+ * or reviewer sending `status: "published"` in a create/update payload is
+ * downgraded, never trusted (see enforcePublishRole).
+ */
+export const PUBLISH_ROLES: readonly Role[] = ["administrator", "publisher"];
+
+/**
  * Runtime guard for req.user (W3 TS review H3): every access control in
  * the app trusts this, so a non-object or malformed roles array must not
  * pass through as a RoleCarrier unchecked.
@@ -45,6 +53,28 @@ export function hasRole(user: RoleCarrier, ...roles: Role[]): boolean {
 
 function isAdministrator(user: RoleCarrier): boolean {
   return hasRole(user, "administrator");
+}
+
+/** True when the user may publish (W5G §14.2). */
+export function canPublish(user: RoleCarrier): boolean {
+  return hasRole(user, ...PUBLISH_ROLES);
+}
+
+/**
+ * Server-side publication check (W5G §14.2): if the incoming payload asks
+ * for `status: "published"` but the user cannot publish, return the
+ * downgraded status. Returns undefined when no change is needed.
+ *
+ * Downgrade (not throw) so a contributor's draft save still succeeds —
+ * the privilege simply does not travel with the body.
+ */
+export function publishStatusGuard(
+  user: RoleCarrier,
+  requestedStatus: unknown,
+): "draft" | "review" | undefined {
+  if (requestedStatus !== "published") return undefined;
+  if (canPublish(user)) return undefined;
+  return "review";
 }
 
 /**
