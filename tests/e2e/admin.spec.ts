@@ -12,6 +12,8 @@ const PW =
 // Login via the admin UI, then publish through the REST API with the
 // session token (JSON body — multipart REST bodies drop auth in this
 // Payload/Next combination; see app-bug note in the W4 report).
+// The suite cleans up its own records (W6 brief §10.4): the doc is removed
+// in a finally block, with the global teardown as the safety net.
 test("admin login, publish via API with session, appear on /news", async ({ page }) => {
   const admin = new AdminPage(page);
   await admin.login("admin@example.com", PW);
@@ -25,11 +27,12 @@ test("admin login, publish via API with session, appear on /news", async ({ page
   const { token } = (await login.json()) as { token: string };
 
   const title = `E2E published ${Date.now()}`;
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const res = await ctx.post("http://localhost:3000/api/news", {
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     data: {
       title,
-      slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      slug,
       summary: "Published by the end-to-end test run.",
       publishedDate: new Date().toISOString(),
       status: "published",
@@ -38,13 +41,25 @@ test("admin login, publish via API with session, appear on /news", async ({ page
   });
   const body = await res.text();
   expect(res.ok(), `news create failed: ${res.status()} ${body.slice(0, 200)}`).toBeTruthy();
-  // The /news hub is static content and RSS carries external feeds only;
-  // first-party DB news is verified through the API until the hub merges it.
+  // The /news hub merges CMS club news; first-party DB news is verified
+  // through the API until the hub merge is asserted in news-hub.spec.
   const read = await ctx.get(
     `http://localhost:3000/api/news?where[title][equals]=${encodeURIComponent(title)}`,
     { headers: { authorization: `Bearer ${token}` } },
   );
-  const readJson = (await read.json()) as { docs?: { status?: string }[] };
+  const readJson = (await read.json()) as { docs?: { id?: number; status?: string }[] };
   expect(readJson.docs?.[0]?.status).toBe("published");
-  await ctx.dispose();
+
+  // Cleanup: remove the doc this test created.
+  try {
+    const docId = readJson.docs?.[0]?.id;
+    if (docId !== undefined) {
+      const del = await ctx.delete(`http://localhost:3000/api/news/${docId}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      expect(del.ok(), `news cleanup failed: ${del.status()}`).toBeTruthy();
+    }
+  } finally {
+    await ctx.dispose();
+  }
 });

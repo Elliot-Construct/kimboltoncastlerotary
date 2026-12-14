@@ -89,7 +89,8 @@ describe("getNewsBySlug (§12.3, §12.5)", () => {
     setPayloadFactoryForTests(async () => payload);
     const item = await getNewsBySlug("story");
     expect(item?.title).toBe("Story");
-    expect(item?.image).toEqual({ url: "/media/img.jpg", alt: "Alt" });
+    // W6E: CMS media is normalised to the editorial ArticleImage shape.
+    expect(item?.image).toEqual({ src: "/media/img.jpg", alt: "Alt" });
     expect(calls[0]!.options.depth).toBe(1);
     expect(calls[0]!.options.where).toEqual({
       and: [
@@ -97,6 +98,30 @@ describe("getNewsBySlug (§12.3, §12.5)", () => {
         { status: { equals: "published" } },
       ],
     });
+  });
+
+  it("maps lexical rich-text content to body paragraphs (W6E §9.1)", async () => {
+    const { payload } = fakePayload([
+      {
+        id: 1,
+        slug: "story",
+        title: "Story",
+        summary: "s",
+        publishedDate: "2026-01-01",
+        content: {
+          root: {
+            type: "root",
+            children: [
+              { type: "paragraph", children: [{ type: "text", text: "First." }] },
+              { type: "paragraph", children: [{ type: "text", text: "Second." }] },
+            ],
+          },
+        },
+      },
+    ]);
+    setPayloadFactoryForTests(async () => payload);
+    const item = await getNewsBySlug("story");
+    expect(item?.body).toEqual(["First.", "Second."]);
   });
 
   it("strips restricted media (§12.5)", async () => {

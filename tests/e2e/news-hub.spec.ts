@@ -5,8 +5,11 @@ import { NEWS } from "@/lib/content/data";
 const SEEDED_TITLES = NEWS.filter((n) => n.source === "club").map((n) => n.title);
 
 /**
- * Journey 2 — news hub: source filters change the list, local (club) items
- * come first, external items link out with attribution.
+ * Journey 2 — news hub (W6E redesign): featured local story dominant,
+ * supporting club stories, upcoming events preview, wider Rotary sections
+ * with honest empty handling, source filtering, external attribution.
+ * Assertions are membership-based, not count-based (ECC e2e skill: merged
+ * listings break on exact counts).
  */
 
 test.describe("News hub", () => {
@@ -16,14 +19,24 @@ test.describe("News hub", () => {
     news = new NewsHubPage(page);
   });
 
-  test("shows all six seeded stories", async ({ page }) => {
+  test("featured local story and seeded club stories are present", async () => {
     await news.goto();
-    // The hub merges static, CMS and feed items; the seeded six must all be
-    // present rather than the list being an exact count.
-    await expect(news.cardList().locator("time")).not.toHaveCount(0);
+    const results = news.cardList();
+    // The featured lead story is visually dominant: a linked headline inside
+    // the featured article block.
+    await expect(
+      results.locator("section").first().getByRole("link").first(),
+    ).toBeAttached();
     for (const title of SEEDED_TITLES) {
-      await expect(news.cardList()).toContainText(title);
+      await expect(results).toContainText(title);
     }
+  });
+
+  test("upcoming events preview is present on the unfiltered hub", async () => {
+    await news.goto();
+    await expect(
+      news.cardList().getByRole("heading", { name: "Coming up" }),
+    ).toBeAttached();
   });
 
   test("source filter changes the list", async ({ page }) => {
@@ -34,9 +47,10 @@ test.describe("News hub", () => {
       "aria-current",
       "true",
     );
-    // Only the single district item remains.
-    await expect(news.cardList().locator("time")).toHaveCount(1);
-    await expect(news.cardList()).toContainText("District 1070 magazine");
+    // District bucket content remains; club stories drop out.
+    const results = news.cardList();
+    await expect(results).toContainText("District 1070 magazine");
+    await expect(results).not.toContainText("Alex Tudor charter night");
   });
 
   test("club filter shows only club stories", async ({ page }) => {
@@ -45,20 +59,43 @@ test.describe("News hub", () => {
     await page.waitForURL("**/news?source=club");
     const badges = news.cardList().locator("span.rounded-full");
     await expect(badges.first()).toBeVisible();
-    expect(await badges.count()).toBeGreaterThanOrEqual(3);
     for (const badge of await badges.all()) {
       await expect(badge).toHaveText("Club");
     }
+    // No wider-Rotary sections leak into the club view.
+    await expect(
+      news.cardList().getByRole("heading", { name: "Rotary International" }),
+    ).toHaveCount(0);
   });
 
-  test("external items link out with attribution", async ({ page }) => {
+  test("external items link out with attribution", async () => {
     await news.goto();
-    const card = news.cardList().filter({ hasText: "Rotary International news" });
-    const link = card.getByRole("link").first();
+    const results = news.cardList();
+    const link = results.getByRole("link", { name: /Rotary International news/ });
     await expect(link).toHaveAttribute("href", "https://www.rotary.org/");
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noopener/);
-    await expect(card).toContainText("Source: Rotary International");
+    await expect(results).toContainText("Source: Rotary International");
+  });
+
+  test("wider Rotary sections render with content or honest empty states", async ({
+    page,
+  }) => {
+    await news.goto();
+    const results = news.cardList();
+    // Each wider-Rotary section must exist and either carry attributed
+    // headlines or an honest empty state — never a bare empty area (§10.3).
+    for (const name of [
+      "District 1070",
+      "Rotary Great Britain & Ireland",
+      "Rotary International",
+    ]) {
+      const section = results.locator("section", {
+        has: page.getByRole("heading", { name, exact: true }),
+      });
+      await expect(section).toBeAttached();
+      await expect(section).toContainText(/↗|No approved syndicated items/);
+    }
   });
 
   test("local items come first on the home page news section", async ({

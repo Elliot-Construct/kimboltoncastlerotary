@@ -55,11 +55,9 @@ export class NewsHubPage {
     return this.filterNav.getByRole("link", { name: label, exact: true });
   }
 
-  /** News cards are Card components inside the results grid. */
+  /** The results region: everything below the filter nav (W6E hub redesign). */
   cardList(): Locator {
-    return this.page
-      .getByRole("navigation", { name: "Filter by source" })
-      .locator("xpath=following-sibling::div[1]");
+    return this.page.locator('[data-testid="news-results"]');
   }
 }
 
