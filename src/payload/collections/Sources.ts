@@ -2,10 +2,14 @@ import type { CollectionConfig } from "payload";
 import { contentAccess } from "../access";
 
 /**
- * External sources registry (PLAN §6): validated endpoint, owner,
+ * External sources registry (PLAN §6, §13.3): validated endpoint, owner,
  * format, scope, permission/terms, refresh interval, last check,
- * status and fallback. Approved sources and rules may auto-publish;
- * unknown sources go to review.
+ * status and fallback. The worker's source definitions are config-driven
+ * from these rows (feedSourceId links a row to a schema FEED_SOURCES id);
+ * enablement, auto-publish permission, attribution, excerpt/image limits
+ * and default moderation are editorial controls here. The server-side
+ * host allowlist (src/lib/feeds/http.ts) stays independent of these
+ * fields: a row can never widen what the worker is allowed to fetch.
  */
 export const Sources: CollectionConfig = {
   slug: "sources",
@@ -17,6 +21,15 @@ export const Sources: CollectionConfig = {
   }),
   fields: [
     { name: "name", type: "text", required: true },
+    {
+      name: "feedSourceId",
+      type: "text",
+      unique: true,
+      admin: {
+        description:
+          "Schema feed source id (FEED_SOURCES) this row configures; falls back to name.",
+      },
+    },
     {
       name: "level",
       type: "select",
@@ -37,6 +50,14 @@ export const Sources: CollectionConfig = {
       required: true,
       options: ["rss", "atom", "ics", "api", "manual"],
     },
+    {
+      name: "kind",
+      type: "select",
+      required: true,
+      defaultValue: "news",
+      options: ["news", "events"],
+      admin: { description: "What the adapter ingests from this source." },
+    },
     { name: "scope", type: "textarea" },
     {
       name: "permissionTerms",
@@ -44,10 +65,55 @@ export const Sources: CollectionConfig = {
       admin: { description: "Attribution/usage terms agreed with the publisher." },
     },
     {
+      name: "attribution",
+      type: "text",
+      admin: { description: "Attribution string shown with imported content." },
+    },
+    {
       name: "refreshIntervalMinutes",
       type: "number",
       defaultValue: 60,
       admin: { description: "Ingestion cadence in minutes." },
+    },
+    {
+      name: "enabled",
+      type: "checkbox",
+      defaultValue: true,
+      admin: { description: "Enablement: unchecked sources are not synced or published." },
+    },
+    {
+      name: "autoPublish",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        description:
+          "Auto-publish permission: approved items may publish without further review.",
+      },
+    },
+    {
+      name: "excerptLimit",
+      type: "number",
+      defaultValue: 500,
+      admin: { description: "Max excerpt characters carried from this source." },
+    },
+    {
+      name: "allowImages",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        description:
+          "May source images be carried? Only with recorded rights (imageRights).",
+      },
+    },
+    {
+      name: "moderation",
+      type: "select",
+      defaultValue: "review",
+      options: ["review", "auto-approve"],
+      admin: {
+        description: "Default moderation for imported items from this source.",
+        position: "sidebar",
+      },
     },
     { name: "lastChecked", type: "date" },
     {

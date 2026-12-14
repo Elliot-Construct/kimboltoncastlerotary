@@ -50,6 +50,10 @@ export const feedItemBaseSchema = z.object({
   /** Publication time, normalised to UTC ISO-8601. */
   publishedAt: isoUtcDatetime,
   updatedAt: isoUtcDatetime.optional(),
+  /** Source image, carried only when rights are recorded (§13.4). */
+  imageUrl: safeUrl.optional(),
+  /** Rights statement for imageUrl; unlicensed thumbnails are not displayed. */
+  imageRights: z.string().max(MAX_SUMMARY_LENGTH).optional(),
 });
 
 export const feedItemSchema = feedItemBaseSchema.extend({
@@ -86,6 +90,12 @@ export const storedEntrySchema = z.object({
   revision: z.number().int().nonnegative(),
   firstSeenAt: isoUtcDatetime,
   lastSeenAt: isoUtcDatetime,
+  /**
+   * Editorial moderation state (§13.4). Absent means "pending" (awaiting
+   * review). Public surfaces show approved items only; the state survives
+   * refreshes and cache rehydration.
+   */
+  moderationState: z.enum(["pending", "approved", "hidden"]).optional(),
 });
 
 export type StoredEntry = z.infer<typeof storedEntrySchema>;

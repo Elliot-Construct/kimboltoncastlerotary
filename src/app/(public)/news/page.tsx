@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { NewsCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
 import { newsBySource, type NewsItem } from "@/lib/content/data";
-import { getFeedStore } from "@/jobs/feed-sync";
+import { getFeedStore, getSourceConfigs } from "@/jobs/feed-sync";
+import { SOURCE_CONFIG_BY_ID } from "@/lib/feeds/source-config";
 
 export const metadata: Metadata = {
   title: "News & Stories",
@@ -57,22 +58,34 @@ async function clubNewsFromCms(): Promise<NewsItem[]> {
   }
 }
 
-/** External headlines from the durable feed store. */
+/** External headlines from the durable feed store.
+ *  Moderation (§13.4): approved items only — pending/hidden are absent
+ *  from this public surface. Paused sources stop publishing. Imported
+ *  content is attributed to its source. */
 async function externalNews(): Promise<NewsItem[]> {
   try {
     const store = getFeedStore();
-    const entries = await store.listAll();
+    const [entries, configs] = await Promise.all([
+      store.listAll(),
+      getSourceConfigs(),
+    ]);
+    const enabled = new Set(
+      configs.filter((c) => c.enabled).map((c) => c.id),
+    );
     return entries
       .filter((e) => e.entry.kind === "news")
+      .filter((e) => e.moderationState === "approved")
+      .filter((e) => enabled.has(e.entry.source))
       .map((e): NewsItem | null => {
         const bucket = FEED_SOURCE_BUCKET[e.entry.source];
         if (!bucket) return null;
+        const attribution = SOURCE_CONFIG_BY_ID[e.entry.source]?.attribution;
         return {
           slug: e.entry.externalId ?? e.entry.url,
           title: e.entry.title,
           summary: e.entry.summary ?? "",
           source: bucket,
-          sourceLabel: bucket,
+          sourceLabel: attribution ?? bucket,
           publishedAt: e.entry.publishedAt,
           url: e.entry.url,
         };

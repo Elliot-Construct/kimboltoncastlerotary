@@ -189,4 +189,48 @@ describe("worker", () => {
     });
     expect(await lock.acquire("feeds:sync", 60_000)).toBe(true);
   });
+
+  it("does not report success when the durable write fails (§13.6)", async () => {
+    const brokenStore = {
+      upsert: () => Promise.reject(new Error("db down")),
+      get: () => Promise.resolve(undefined),
+      listAll: () => Promise.resolve([]),
+      listBySource: () => Promise.resolve([]),
+    };
+    const item = makeNewsItem({
+      source: "rotary-gbi",
+      title: "Hello",
+      url: "https://www.rotarygbi.org/news/hello",
+      publishedAt: "2026-12-13T10:00:00Z",
+      externalId: "w-db-fail",
+    })!;
+    const report = await syncAdapter(workingAdapter([item]), {
+      store: brokenStore,
+      cache: new LastGoodCache(),
+      alert: () => {},
+      sleep: () => Promise.resolve(),
+      now: () => t0,
+      maxAttempts: 1,
+    });
+    expect(report.status).toBe("failed");
+    expect(report.error).toContain("db down");
+  });
+
+  it("a restarted worker recovers entries from the durable store (§13.6)", async () => {
+    // Simulate: run 1 persists; process restarts; run 2 reads through a
+    // fresh store that rehydrates from the same durable backing.
+    const durable = new InMemoryFeedStore();
+    const item = makeNewsItem({
+      source: "rotary-gbi",
+      title: "Persistent",
+      url: "https://www.rotarygbi.org/news/persistent",
+      publishedAt: "2026-12-13T10:00:00Z",
+      externalId: "w-restart",
+    })!;
+    await durable.upsert(item, t0);
+    const restarted = new InMemoryFeedStore();
+    restarted.restore((await durable.get("rotary-gbi:w-restart"))!);
+    const stored = await restarted.get("rotary-gbi:w-restart");
+    expect(stored?.entry.title).toBe("Persistent");
+  });
 });

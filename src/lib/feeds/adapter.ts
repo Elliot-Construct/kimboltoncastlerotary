@@ -77,6 +77,8 @@ export function makeNewsItem(
     publishedAt: string;
     summary?: string;
     externalId?: string;
+    imageUrl?: string;
+    imageRights?: string;
   },
   onDrop?: (reason: string) => void,
 ): FeedItem | undefined {
@@ -89,6 +91,10 @@ export function makeNewsItem(
       publishedAt: parseTimestampToUtc(input.publishedAt),
       ...(input.summary ? { summary: input.summary } : {}),
       ...(input.externalId ? { externalId: input.externalId } : {}),
+      // Unlicensed thumbnails are not carried (§13.4): rights required.
+      ...(input.imageUrl && input.imageRights
+        ? { imageUrl: input.imageUrl, imageRights: input.imageRights }
+        : {}),
     };
   } catch (error) {
     onDrop?.(
