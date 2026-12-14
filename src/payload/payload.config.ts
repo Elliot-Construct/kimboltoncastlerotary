@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { buildConfig } from "payload";
 import { Enquiries } from "./collections/Enquiries";
@@ -18,32 +19,39 @@ import { Users } from "./collections/Users";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const DEV_DATABASE_URL = "postgres://postgres:***@10.250.0.3:5432/kcr_dev";
-const DEV_SECRET = "dev-only-payload-secret";
-
 /**
- * Production config guards (W3 security #1/#12): a missing PAYLOAD_SECRET
- * or DATABASE_URL must fail loudly at boot instead of silently signing
- * JWTs with the repo-public dev secret or connecting to a dev database.
+ * Production config guards (W3 security #1/#12, hardened W5G §14.1): a
+ * missing PAYLOAD_SECRET or DATABASE_URL must fail loudly at boot instead
+ * of silently signing JWTs with a repo-public secret or connecting to a
+ * dev database. No credential literals live in committed code any more:
+ * dev fallbacks are ephemeral (a random per-process secret) so nothing
+ * secret-shaped is committed, and production refuses to boot without both.
  */
 export function resolveSecret(isProduction: boolean): string {
   const secret = process.env.PAYLOAD_SECRET;
   if (isProduction && !secret) {
     throw new Error(
-      "PAYLOAD_SECRET is required in production (admin/refresh JWTs would be signed with a repo-public dev secret).",
+      "PAYLOAD_SECRET is required in production (admin/refresh JWTs would otherwise be signed with an ephemeral per-process secret).",
     );
   }
-  return secret ?? DEV_SECRET;
+  if (secret) return secret;
+  // Dev fallback: ephemeral, never committed, never reused across processes.
+  return `dev-ephemeral-${randomBytes(24).toString("hex")}`;
 }
 
 export function resolveDatabaseUrl(isProduction: boolean): string {
   const url = process.env.DATABASE_URL;
-  if (isProduction && !url) {
+  if (!url) {
+    if (isProduction) {
+      throw new Error(
+        "DATABASE_URL is required in production (there is no committed dev fallback any more).",
+      );
+    }
     throw new Error(
-      "DATABASE_URL is required in production (the dev fallback would point at localhost).",
+      "DATABASE_URL is required (copy .env.example to .env; the committed dev fallback was removed in W5G).",
     );
   }
-  return url ?? DEV_DATABASE_URL;
+  return url;
 }
 
 export default buildConfig({

@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { contentAccess } from "../access";
 import { publishedAtField, slugField, statusField } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * Reports (PLAN §5): annual reports and accessible documents — year,
@@ -17,6 +18,7 @@ export const Reports: CollectionConfig = {
     deleteRoles: ["administrator"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },

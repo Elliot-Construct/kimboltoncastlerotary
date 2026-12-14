@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { contentAccess } from "../access";
 import { publishedAtField, slugField, statusField } from "../fields";
 import { deleteRevalidate, publishRevalidate } from "../hooks/revalidate";
+import { enforceMediaRights, enforcePublishRole } from "../hooks/publish-guard";
 
 /**
  * Impact / beneficiaries (PLAN §5): name, description, year, verified
@@ -18,6 +19,7 @@ export const Impact: CollectionConfig = {
     deleteRoles: ["administrator"],
   }),
   hooks: {
+    beforeValidate: [enforcePublishRole, enforceMediaRights],
     afterChange: [publishRevalidate],
     afterDelete: [deleteRevalidate],
   },
