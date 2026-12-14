@@ -60,7 +60,7 @@ export default async function ProjectPage({ params }: Props) {
         ]}
       />
 
-      <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
+      <h1 className="mt-4 font-heading text-page-title font-bold text-deep-navy">
         {project.title}
       </h1>
       <p className="mt-2 text-sm uppercase tracking-wide text-muted-foreground">

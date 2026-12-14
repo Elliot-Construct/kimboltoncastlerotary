@@ -106,10 +106,10 @@ export default async function HomePage() {
       <HeroParallax
         src={settings.heroImage.src}
         alt={settings.heroImage.alt}
-        className="min-h-[26rem] bg-deep-navy text-ivory"
+        className="min-h-[var(--hero-min-height)] bg-deep-navy text-ivory"
       >
         <div className="mx-auto max-w-6xl bg-gradient-to-t from-deep-navy/90 via-deep-navy/70 to-deep-navy/30 px-4 py-20 sm:py-28">
-          <h1 className="font-heading text-4xl font-bold sm:text-5xl">
+          <h1 className="font-heading text-hero font-bold">
             {settings.tagline}
           </h1>
           <p className="mt-4 max-w-prose text-lg text-ivory/90">
@@ -144,7 +144,7 @@ export default async function HomePage() {
       >
         <h2
           id="intro-heading"
-          className="font-heading text-2xl font-bold text-deep-navy"
+          className="font-heading text-section font-bold text-deep-navy"
         >
           A Rotary club that stays close to home
         </h2>
@@ -163,7 +163,7 @@ export default async function HomePage() {
       >
         <h2
           id="areas-heading"
-          className="font-heading text-2xl font-bold text-deep-navy"
+          className="font-heading text-section font-bold text-deep-navy"
         >
           Our work in four areas
         </h2>
@@ -200,11 +200,11 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2
             id="impact-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Charitable impact
           </h2>
-          <p className="mt-6 font-heading text-5xl font-bold text-brand-navy">
+          <p className="mt-6 font-heading text-page-title font-bold text-brand-navy">
             <NumberFlow
               value={settings.impact.value}
               prefix={settings.impact.prefix}
@@ -240,7 +240,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="featured-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Featured projects
           </h2>
@@ -267,7 +267,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="fayre-heading"
-              className="font-heading text-2xl font-bold text-deep-navy"
+              className="font-heading text-section font-bold text-deep-navy"
             >
               The Country Fayre
             </h2>
@@ -310,7 +310,7 @@ export default async function HomePage() {
       >
         <h2
           id="beyond-heading"
-          className="font-heading text-2xl font-bold text-deep-navy"
+          className="font-heading text-section font-bold text-deep-navy"
         >
           Rotary beyond Kimbolton
         </h2>
@@ -363,7 +363,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="events-heading"
-              className="font-heading text-2xl font-bold text-deep-navy"
+              className="font-heading text-section font-bold text-deep-navy"
             >
               What&apos;s on
             </h2>
@@ -424,7 +424,7 @@ export default async function HomePage() {
       >
         <h2
           id="clublife-heading"
-          className="font-heading text-2xl font-bold text-deep-navy"
+          className="font-heading text-section font-bold text-deep-navy"
         >
           Club life
         </h2>
@@ -458,7 +458,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2
             id="join-heading"
-            className="font-heading text-2xl font-bold"
+            className="font-heading text-section font-bold"
           >
             Members and volunteers
           </h2>

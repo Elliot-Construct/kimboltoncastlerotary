@@ -48,7 +48,7 @@ export default async function EventPage({ params }: Props) {
           { label: event.title },
         ]}
       />
-      <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
+      <h1 className="mt-4 font-heading text-page-title font-bold text-deep-navy">
         {event.title}
       </h1>
       <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">

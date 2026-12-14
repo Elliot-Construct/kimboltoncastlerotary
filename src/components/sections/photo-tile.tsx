@@ -67,7 +67,7 @@ export function PhotoTile({
         />
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-heading text-lg font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
+        <h3 className="font-heading text-card font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
           {title}
         </h3>
         <p className="mt-1 text-xs font-medium uppercase tracking-wide text-brand-blue">

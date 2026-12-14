@@ -29,7 +29,7 @@ export default function RequestSupportPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="process-heading">
-          <h2 id="process-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="process-heading" className="font-heading text-section font-bold text-deep-navy">
             How requests are handled
           </h2>
           <p className="mt-3 text-charcoal">
@@ -43,7 +43,7 @@ export default function RequestSupportPage() {
           </p>
         </section>
         <section aria-labelledby="form-heading">
-          <h2 id="form-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="form-heading" className="font-heading text-section font-bold text-deep-navy">
             Support request
           </h2>
           <div className="mt-4">

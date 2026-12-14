@@ -29,7 +29,7 @@ export default function AboutPage() {
         <section aria-labelledby="club-heading">
           <h2
             id="club-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             The club
           </h2>
@@ -48,7 +48,7 @@ export default function AboutPage() {
         >
           <h2
             id="about-tiles-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Get to know the club
           </h2>
@@ -105,7 +105,7 @@ export default function AboutPage() {
         <section aria-labelledby="values-heading" className="mt-12">
           <h2
             id="values-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             What we value
           </h2>
@@ -125,7 +125,7 @@ export default function AboutPage() {
         <section aria-labelledby="reach-heading" className="mt-12">
           <h2
             id="reach-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Our reach
           </h2>

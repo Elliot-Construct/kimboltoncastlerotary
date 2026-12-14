@@ -68,7 +68,7 @@ export default async function OurWorkPage() {
         <section aria-labelledby="areas-heading">
           <h2
             id="areas-heading"
-            className="font-heading text-2xl font-bold text-deep-navy"
+            className="font-heading text-section font-bold text-deep-navy"
           >
             Four areas of service
           </h2>
@@ -101,7 +101,7 @@ export default async function OurWorkPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="directory-heading"
-              className="font-heading text-2xl font-bold text-deep-navy"
+              className="font-heading text-section font-bold text-deep-navy"
             >
               Project directory
             </h2>

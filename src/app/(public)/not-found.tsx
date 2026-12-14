@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="text-sm font-semibold uppercase tracking-wide text-brand-blue">
         404 — Page not found
       </p>
-      <h1 className="font-heading text-4xl font-bold text-deep-navy">
+      <h1 className="font-heading text-page-title font-bold text-deep-navy">
         This page has wandered off
       </h1>
       <p className="max-w-prose text-charcoal">

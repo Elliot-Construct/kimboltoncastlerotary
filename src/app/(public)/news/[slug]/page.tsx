@@ -43,7 +43,7 @@ export default async function NewsArticlePage({ params }: Props) {
         <p className="text-sm text-muted-foreground">
           This story lives on the {item.sourceLabel} website.
         </p>
-        <h1 className="mt-2 font-heading text-3xl font-bold text-deep-navy">
+        <h1 className="mt-2 font-heading text-page-title font-bold text-deep-navy">
           {item.title}
         </h1>
         <p className="mt-3 text-charcoal">{item.summary}</p>
@@ -68,7 +68,7 @@ export default async function NewsArticlePage({ params }: Props) {
           { label: item.title },
         ]}
       />
-      <h1 className="mt-4 font-heading text-3xl font-bold text-deep-navy sm:text-4xl">
+      <h1 className="mt-4 font-heading text-page-title font-bold text-deep-navy">
         {item.title}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">

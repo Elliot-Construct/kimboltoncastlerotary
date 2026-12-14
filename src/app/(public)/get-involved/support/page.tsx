@@ -31,7 +31,7 @@ export default function SupportPage() {
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
         <section aria-labelledby="routes-heading">
-          <h2 id="routes-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="routes-heading" className="font-heading text-section font-bold text-deep-navy">
             Approved support routes
           </h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-charcoal">
@@ -62,7 +62,7 @@ export default function SupportPage() {
           </p>
         </section>
         <section aria-labelledby="form-heading">
-          <h2 id="form-heading" className="font-heading text-2xl font-bold text-deep-navy">
+          <h2 id="form-heading" className="font-heading text-section font-bold text-deep-navy">
             Support enquiry
           </h2>
           <div className="mt-4">
