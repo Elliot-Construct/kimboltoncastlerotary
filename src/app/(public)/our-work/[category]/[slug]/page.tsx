@@ -25,7 +25,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const project =
+    (await getProjectBySlug(slug)) ?? PROJECTS.find((p) => p.slug === slug);
   return {
     title: project?.title ?? "Project",
     description: project?.summary,
@@ -34,7 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { category, slug } = await params;
-  const project = await getProjectBySlug(slug);
+  // CMS first; static projects (data.ts) are the fallback so category-page
+  // links for non-CMS items never 404 (W5H visual review finding).
+  const project =
+    (await getProjectBySlug(slug)) ??
+    PROJECTS.find((p) => p.slug === slug && p.category === category);
   if (!project || project.category !== category) notFound();
 
   const area = AREAS_OF_WORK.find((a) => a.slug === project.category);

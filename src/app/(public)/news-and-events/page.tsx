@@ -6,6 +6,7 @@ import { PhotoTile } from "@/components/sections/photo-tile";
 import { EventCard, NewsCard } from "@/components/sections/cards";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { getPublishedNews, getPublicEvents } from "@/lib/content/access";
+import { NEWS } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
@@ -25,9 +26,16 @@ export const metadata: Metadata = {
  */
 export default async function NewsAndEventsPage() {
   await connection();
-  const [news, events] = await Promise.all([getPublishedNews(), getPublicEvents()]);
-  const clubNews = news.filter((n) => n.source === "club").slice(0, 2);
-  const widerNews = news.filter((n) => n.source !== "club").slice(0, 3);
+  const [cmsNews, events] = await Promise.all([getPublishedNews(), getPublicEvents()]);
+  // Local-first (matches /news): static club stories lead, CMS versions win
+  // when they share a slug, then remaining CMS club items. External headlines
+  // come from the CMS/feed merge only.
+  const cmsBySlug = new Map(cmsNews.map((n) => [n.slug, n]));
+  const clubNews = [
+    ...NEWS.filter((n) => n.source === "club").map((n) => cmsBySlug.get(n.slug) ?? n),
+    ...cmsNews.filter((n) => n.source === "club" && !cmsBySlug.has(n.slug)),
+  ].slice(0, 2);
+  const widerNews = cmsNews.filter((n) => n.source !== "club").slice(0, 3);
   const upcoming = events.filter((e) => !e.cancelled && e.startsAt >= todayIso());
 
   return (

@@ -7,6 +7,7 @@ import { ProjectCard } from "@/components/sections/cards";
 import { BentoGrid } from "@/components/creative/bento-grid";
 import { AREAS_OF_WORK } from "@/lib/content/site";
 import { getPublishedProjects } from "@/lib/content/access";
+import { PROJECTS } from "@/lib/content/data";
 
 // CMS-backed content: no static prerender; revalidate per request.
 export const revalidate = 0;
@@ -48,7 +49,14 @@ const AREA_IMAGE: Record<string, { src: string; alt: string; caption: string }> 
  */
 export default async function OurWorkPage() {
   await connection();
-  const projects = await getPublishedProjects();
+  // W5E §12: CMS projects are authoritative; the static registry is the
+  // fallback so directory links for non-CMS projects never 404.
+  const cmsProjects = await getPublishedProjects();
+  const cmsSlugs = new Set(cmsProjects.map((p) => p.slug));
+  const projects = [
+    ...cmsProjects,
+    ...PROJECTS.filter((p) => !cmsSlugs.has(p.slug)),
+  ];
 
   return (
     <>
