@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/sections/page-header";
+import { getPeople } from "@/lib/content/access";
 import { PEOPLE } from "@/lib/content/data";
 
 export const metadata: Metadata = {
@@ -9,7 +10,14 @@ export const metadata: Metadata = {
     "Approved officers and member profiles of Kimbolton Castle Rotary Club.",
 };
 
-export default function PeoplePage() {
+/**
+ * W5E §12: published, consented profiles come from the CMS; the static
+ * officer list is the degraded fallback when the CMS is unreachable.
+ */
+export default async function PeoplePage() {
+  const cmsPeople = await getPeople();
+  const people = cmsPeople.length > 0 ? cmsPeople : PEOPLE;
+
   return (
     <>
       <PageHeader
@@ -18,8 +26,8 @@ export default function PeoplePage() {
       />
       <div className="mx-auto max-w-3xl px-4 py-12">
         <ul className="divide-y divide-border">
-          {PEOPLE.map((person) => (
-            <li key={person.role} className="py-4">
+          {people.map((person) => (
+            <li key={`${person.role}-${person.name}`} className="py-4">
               <p className="font-medium text-deep-navy">{person.name}</p>
               <p className="text-sm text-charcoal">
                 {person.role}

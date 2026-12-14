@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EventCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
+import { getPublicEvents } from "@/lib/content/access";
 import { pastEvents, upcomingEvents } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
 
@@ -42,8 +43,18 @@ async function CalendarHub({ searchParams }: Props) {
   const params = await searchParams;
   const view = params.view === "past" ? "past" : "upcoming";
   const category = params.category ?? "";
+  const today = todayIso();
 
-  const base = view === "past" ? pastEvents(todayIso()) : upcomingEvents(todayIso());
+  // W5E §12: CMS events are authoritative; static registry is the fallback.
+  const cmsEvents = await getPublicEvents({ limit: 200 });
+  const cmsSlugs = new Set(cmsEvents.map((e) => e.slug));
+  const staticBase = view === "past" ? pastEvents(today) : upcomingEvents(today);
+  const base = [
+    ...cmsEvents,
+    ...staticBase.filter((e) => !cmsSlugs.has(e.slug)),
+  ].sort((a, b) =>
+    view === "past" ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt),
+  );
   const events = category
     ? base.filter((e) => e.category === category)
     : base;

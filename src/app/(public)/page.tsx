@@ -11,6 +11,12 @@ import {
   SITE_TAGLINE,
 } from "@/lib/content/site";
 import {
+  getPublishedNews,
+  getPublishedProjects,
+  getPublicEvents,
+  getSiteSettings,
+} from "@/lib/content/access";
+import {
   featuredProjects,
   newsBySource,
   upcomingEvents,
@@ -21,14 +27,46 @@ import { todayIso } from "@/lib/format";
  * Homepage per PLAN §4 sequence items 2–10 (header/footer come from the
  * (public) layout). Bento grid for the four areas of work; motion-free
  * composition so reduced-motion is honoured by default.
+ *
+ * W5E §12.6/§6: featured content is CMS-driven where available — editor
+ * selections from the site-settings global plus published news/events —
+ * with the static registry as the degraded fallback so the approved design
+ * never breaks when the CMS is unreachable.
  */
-export default function HomePage() {
-  const events = upcomingEvents(todayIso()).slice(0, 3);
-  const clubNews = newsBySource("club").slice(0, 2);
+export default async function HomePage() {
+  const today = todayIso();
+  const [settings, cmsNews, cmsEvents, cmsProjects] = await Promise.all([
+    getSiteSettings(),
+    getPublishedNews({ limit: 10 }),
+    getPublicEvents({ limit: 50 }),
+    getPublishedProjects({ limit: 100 }),
+  ]);
+
+  const staticEvents = upcomingEvents(today);
+  // CMS events first (editor-curated order), then any static ones not in CMS.
+  const cmsUpcoming = cmsEvents.filter((e) => e.startsAt >= today && !e.cancelled);
+  const cmsSlugs = new Set(cmsUpcoming.map((e) => e.slug));
+  const events = [...cmsUpcoming, ...staticEvents.filter((e) => !cmsSlugs.has(e.slug))].slice(0, 3);
+
+  const staticClubNews = newsBySource("club");
+  const cmsNewsSlugs = new Set(cmsNews.map((n) => n.slug));
+  const clubNews = [
+    ...cmsNews.slice(0, 2),
+    ...staticClubNews.filter((n) => !cmsNewsSlugs.has(n.slug)),
+  ].slice(0, 2);
   const widerNews = newsBySource("all")
     .filter((n) => n.source !== "club")
     .slice(0, 3);
-  const featured = featuredProjects();
+
+  // Editor-selected featured projects win; otherwise CMS published projects
+  // flagged featured; otherwise the static featured registry.
+  const featuredSlugs = settings.featuredProjectSlugs;
+  const featured =
+    featuredSlugs.length > 0
+      ? cmsProjects.filter((p) => featuredSlugs.includes(p.slug))
+      : cmsProjects.length > 0
+        ? cmsProjects.slice(0, 3)
+        : featuredProjects();
 
   return (
     <>
@@ -39,7 +77,7 @@ export default function HomePage() {
             id="hero-heading"
             className="font-heading text-4xl font-bold sm:text-5xl"
           >
-            {SITE_TAGLINE}
+            {settings.tagline || SITE_TAGLINE}
           </h1>
           <p className="mt-4 max-w-prose text-lg text-ivory/90">
             Kimbolton Castle Rotary Club is a community of neighbours serving

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { NewsCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
+import { getPublishedNews } from "@/lib/content/access";
 import { newsBySource, type NewsItem } from "@/lib/content/data";
 import { getFeedStore, getSourceConfigs } from "@/jobs/feed-sync";
 import { SOURCE_CONFIG_BY_ID } from "@/lib/feeds/source-config";
@@ -31,31 +32,18 @@ const FEED_SOURCE_BUCKET: Record<string, NewsItem["source"]> = {
   "rotary-gbi": "gbi",
 };
 
-/** First-party news from the CMS, local-first. */
+/** First-party news from the CMS, local-first (W5E §12: CMS authoritative). */
 async function clubNewsFromCms(): Promise<NewsItem[]> {
-  try {
-    const { getPayload } = await import("payload");
-    const { default: config } = await import("@/payload/payload.config");
-    const payload = await getPayload({ config });
-    const { docs } = await payload.find({
-      collection: "news",
-      where: { status: { equals: "published" } },
-      sort: "-publishedDate",
-      limit: 50,
-      depth: 0,
-    });
-    return docs.map((doc) => ({
-      slug: String(doc.slug ?? doc.id),
-      title: String(doc.title ?? ""),
-      summary: String(doc.summary ?? ""),
-      source: "club" as const,
-      sourceLabel: "Club",
-      publishedAt: String(doc.publishedDate ?? doc.createdAt ?? ""),
-      url: `/news/${String(doc.slug ?? doc.id)}`,
-    }));
-  } catch {
-    return []; // CMS unreachable: static club news still renders.
-  }
+  const docs = await getPublishedNews({ limit: 50 });
+  return docs.map((doc) => ({
+    slug: doc.slug,
+    title: doc.title,
+    summary: doc.summary,
+    source: "club" as const,
+    sourceLabel: doc.sourceLabel,
+    publishedAt: doc.publishedAt,
+    url: `/news/${doc.slug}`,
+  }));
 }
 
 /** External headlines from the durable feed store.

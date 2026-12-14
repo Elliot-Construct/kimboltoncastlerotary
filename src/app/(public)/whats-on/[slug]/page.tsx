@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { getPublicEvents } from "@/lib/content/access";
 import { EVENTS, getEvent } from "@/lib/content/data";
 import { formatDate } from "@/lib/format";
 
@@ -9,13 +10,20 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return EVENTS.map((e) => ({ slug: e.slug }));
+/**
+ * W5E §12.3: canonical /whats-on/[slug] resolved from the CMS (published,
+ * public events); the static registry remains the degraded fallback.
+ */
+export async function generateStaticParams() {
+  const events = await getPublicEvents({ limit: 200 });
+  const slugs = new Set(events.map((e) => e.slug));
+  for (const event of EVENTS) slugs.add(event.slug);
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const event = (await getPublicEvents({ limit: 200 })).find((e) => e.slug === slug) ?? getEvent(slug);
   return {
     title: event?.title ?? "Event",
     description: event?.description,
@@ -24,7 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const cmsEvent =
+    (await getPublicEvents({ limit: 200 })).find((e) => e.slug === slug) ?? null;
+  const event = cmsEvent ?? getEvent(slug);
   if (!event) notFound();
 
   return (

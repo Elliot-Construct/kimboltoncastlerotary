@@ -6,9 +6,13 @@ import type { Payload } from "payload";
 type AppConfig = typeof import("./payload.config").default;
 
 const revalidatePathMock = vi.hoisted(() => vi.fn());
-vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
+const revalidateTagMock = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({
+  revalidatePath: revalidatePathMock,
+  revalidateTag: revalidateTagMock,
+}));
 
-import { revalidateSite } from "./hooks/revalidate";
+import { revalidateSite, REVALIDATE_PATHS, SITE_CONTENT_TAG } from "./hooks/revalidate";
 
 const DATABASE_URL =
   process.env.DATABASE_URL ?? "postgres://postgres:kcrc_dev_pw@10.250.0.3:5432/kcr_dev";
@@ -95,10 +99,53 @@ suite("news publish workflow", () => {
     await payload.delete({ collection: "news", id: created.id });
   });
 
-  it("revalidateSite purges the public route tree", () => {
+  it("revalidateSite purges every public surface (§12.6)", () => {
     revalidatePathMock.mockClear();
+    revalidateTagMock.mockClear();
     revalidateSite();
+    // Home + landing tree.
     expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
+    // Listings, article/detail trees, calendar, sitemap, RSS, ICS.
+    for (const path of REVALIDATE_PATHS) {
+      expect(revalidatePathMock).toHaveBeenCalledWith(
+        path,
+        path === "/" ? "layout" : "page",
+      );
+    }
+    expect(revalidateTagMock).toHaveBeenCalledWith(SITE_CONTENT_TAG, { expire: 0 });
+  });
+
+  it("unpublishing purges too, so content disappears from all surfaces", async () => {
+    revalidatePathMock.mockClear();
+    const created = await payload.create({
+      collection: "news",
+      draft: true,
+      data: {
+        title: "Unpublish test news",
+        slug: "unpublish-test-news",
+        summary: "Temporary doc for the unpublish test.",
+        status: "draft",
+        publishedDate: new Date().toISOString(),
+      },
+    });
+    await payload.update({
+      collection: "news",
+      id: created.id,
+      draft: false,
+      data: { status: "published" },
+    });
+    revalidatePathMock.mockClear();
+    const unpublished = await payload.update({
+      collection: "news",
+      id: created.id,
+      draft: false,
+      data: { status: "draft" },
+    });
+    expect(unpublished.status).toBe("draft");
+    // published → draft must purge the whole tree, not just the home page.
+    expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/news", "page");
+    await payload.delete({ collection: "news", id: created.id });
   });
 });
 

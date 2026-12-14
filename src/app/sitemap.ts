@@ -1,13 +1,18 @@
 import type { MetadataRoute } from "next";
 
+import { getPublishedNews, getPublishedProjects } from "@/lib/content/access";
 import { siteUrl } from "@/lib/site";
 
 /**
  * /sitemap.xml (PLAN §4 P0, W3 code-review M7): public routes only.
- * News/calendar detail pages are excluded — imported material must not
- * create duplicate indexable pages (PLAN §6), and club pages are static.
+ *
+ * W5E §12.3/§12.6: published CMS detail routes (news articles, project
+ * pages) are included at their canonical URLs; unpublished content is
+ * absent by construction. Imported external material still never creates
+ * duplicate indexable pages (PLAN §6). Degrades to the static route list
+ * when the CMS is unreachable.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     "",
     "/about",
@@ -36,7 +41,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/accessibility",
     "/safeguarding",
   ];
-  return routes.map((route) => ({
+
+  const [news, projects] = await Promise.all([
+    getPublishedNews({ limit: 200 }),
+    getPublishedProjects({ limit: 200 }),
+  ]);
+  const dynamic = [
+    ...news.map((n) => `/news/${n.slug}`),
+    ...projects.map((p) => `/our-work/${p.category}/${p.slug}`),
+  ];
+
+  return [...routes, ...dynamic].map((route) => ({
     url: siteUrl(route),
     lastModified: new Date(),
     changeFrequency: route === "" ? "weekly" : "monthly",

@@ -16,6 +16,7 @@ import { Reports } from "./collections/Reports";
 import { Sources } from "./collections/Sources";
 import { Spikes } from "./collections/Spikes";
 import { Users } from "./collections/Users";
+import { SiteSettings } from "./globals/SiteSettings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -76,6 +77,7 @@ export default buildConfig({
     ImportedItems,
     Enquiries,
   ],
+  globals: [SiteSettings],
   db: postgresAdapter({
     pool: {
       connectionString: resolveDatabaseUrl(process.env.NODE_ENV === "production"),
