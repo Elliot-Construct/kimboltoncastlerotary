@@ -95,7 +95,7 @@ async function CalendarHub({ searchParams }: Props) {
           </button>
           <Link
             href="/whats-on"
-            className="h-8 inline-flex items-center text-sm text-brand-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+            className="h-8 inline-flex items-center text-sm text-brand-blue underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
           >
             Reset
           </Link>
@@ -110,7 +110,7 @@ async function CalendarHub({ searchParams }: Props) {
         ) : (
           <p className="text-charcoal">
             No events match these filters.{" "}
-            <Link href="/whats-on" className="text-brand-blue hover:underline">
+            <Link href="/whats-on" className="text-brand-blue underline underline-offset-4">
               Clear filters
             </Link>
             .
@@ -119,11 +119,11 @@ async function CalendarHub({ searchParams }: Props) {
 
         <p className="mt-10 text-sm text-muted-foreground">
           Want events by email or calendar? See our{" "}
-          <a href="/rss.xml" className="text-brand-blue hover:underline">
+          <a href="/rss.xml" className="text-brand-blue underline underline-offset-4">
             RSS feed
           </a>{" "}
           and{" "}
-          <a href="/feeds/events.ics" className="text-brand-blue hover:underline">
+          <a href="/feeds/events.ics" className="text-brand-blue underline underline-offset-4">
             calendar feed
           </a>
           .

@@ -18,26 +18,12 @@ export const metadata: Metadata = {
 };
 
 /**
- * Root shell: skip link + fonts. Header/footer live in the (public) route
- * group layout so future authenticated groups can opt out.
+ * Pass-through root: each route group owns its html/body shell — (public)
+ * renders the site shell, (payload) renders Payload's RootLayout. Nesting two
+ * html/body trees breaks hydration, so the root must not render them itself.
  */
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-        >
-          Skip to main content
-        </a>
-        {children}
-      </body>
-    </html>
-  );
+  return <div className={geistSans.variable}>{children}</div>;
 }

@@ -13,9 +13,19 @@ import { ContactFormPage } from "../fixtures/pages";
 
 test.describe("Contact form", () => {
   let form: ContactFormPage;
+  // Rate limit is in-memory per client IP on the server and workers share
+  // one bucket per IP; give every test a unique X-Forwarded-For.
+  let ipSeq = 200;
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, request }, testInfo) => {
     form = new ContactFormPage(page);
+    // Clear in-memory rate buckets (the server keeps them across runs).
+    await request.post("http://localhost:3000/api/dev/reset-rate-limit");
+    // fullyParallel runs same-file tests across workers; workerIndex keeps
+    // the synthetic IPs distinct per worker, ipSeq per test within a worker.
+    await page.context().setExtraHTTPHeaders({
+      "x-forwarded-for": `203.0.113.${testInfo.workerIndex + 1}.${++ipSeq}`,
+    });
     await form.goto();
   });
 

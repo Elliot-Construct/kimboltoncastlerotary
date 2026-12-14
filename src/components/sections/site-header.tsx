@@ -36,10 +36,10 @@ export function SiteHeader() {
           <Image
             src="/brand/kimbolton-castle-rotary-logo.svg"
             alt="Kimbolton Castle Rotary Club"
-            width={48}
+            width={139}
             height={48}
             priority
-            className="size-10 shrink-0"
+            className="h-10 w-auto shrink-0"
           />
           <span className="text-sm leading-tight">
             Kimbolton Castle

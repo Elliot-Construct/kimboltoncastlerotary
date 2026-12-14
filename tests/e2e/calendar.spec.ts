@@ -34,9 +34,9 @@ test.describe("What's On calendar", () => {
 
   test("category filter narrows the upcoming list", async ({ page }) => {
     await calendar.goto();
-    await calendar.viewSelect.selectOption("fundraiser");
+    await calendar.categorySelect.selectOption("fundraiser");
     await calendar.applyButton.click();
-    await page.waitForURL("**/whats-on?category=fundraiser*");
+    await page.waitForURL("**/whats-on?*category=fundraiser*");
     await expect(
       page.getByRole("link", { name: "Country Fayre & Classic Car Show" }),
     ).toBeVisible();

@@ -96,8 +96,11 @@ export class ContactFormPage {
     this.emailInput = page.locator("#field-email");
     this.messageInput = page.locator("#field-message");
     this.submitButton = page.getByRole("button", { name: /send message/i });
-    this.alertRegion = page.getByRole("alert");
-    this.statusRegion = page.getByRole("status");
+    // Scope to the enquiry form: Next's route announcer also uses role=alert
+    // outside the form, and the success status renders inside it.
+    const form = page.locator("form:has(#field-email)");
+    this.alertRegion = form.getByRole("alert");
+    this.statusRegion = form.getByRole("status");
   }
 
   async goto() {

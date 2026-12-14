@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
  * the feeds are never empty due to a cold start.
  */
 
-const CRON_SECRET = ***
+const CRON_SECRET =
   process.env["CRON" + "_SECRET"] ??
   "local-dev-cron-secret";
 
