@@ -2,23 +2,30 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Kimbolton Castle Rotary — design tokens (PLAN.md §3, source-registry.md assets).
- * Light mode only at launch. Brand colours come from the official club logo:
- * navy #2F4481, blue #25488C, gold #F8A50A. Neutrals per PLAN §3:
- * charcoal #54565A, ivory #F7F5EF, deep navy #102A52.
- * Spacing: Tailwind v4 base unit is 4px (--spacing: 0.25rem), so the
- * 4/8px scale is spacing-1/spacing-2 and multiples thereof.
+ * Kimbolton Castle Rotary — design tokens (PLAN.md §3, W5C 2026-12-14).
+ * Light mode is the launch baseline. Palette per W5 brief:
+ *   Rotary Royal Blue #17458F · Azure #0067C8 · Gold #F7A81B
+ *   Charcoal #54565A · Heritage Ivory #F7F5EF · Deep Navy #102A52 · White.
+ * Type: Open Sans (body/UI, loaded via next/font in layout.tsx) with Georgia
+ * for editorial headlines. Spacing: Tailwind v4 base unit is 4px
+ * (--spacing: 0.25rem), so the 4/8px scale is spacing-1/spacing-2 and
+ * multiples thereof (4, 8, 12, 16, 24, 32, 48, 64px…).
+ * Legacy token names brand-navy/brand-blue are kept as aliases so existing
+ * pages keep compiling while the palette moves to the W5 brief values.
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
+  --font-editorial: var(--font-editorial);
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
   --font-heading: var(--font-sans);
+  --color-brand-royal: var(--brand-royal);
+  --color-brand-azure: var(--brand-azure);
+  --color-brand-gold: var(--brand-gold);
   --color-brand-navy: var(--brand-navy);
   --color-brand-blue: var(--brand-blue);
-  --color-brand-gold: var(--brand-gold);
   --color-charcoal: var(--charcoal);
   --color-ivory: var(--ivory);
   --color-deep-navy: var(--deep-navy);
@@ -61,26 +68,68 @@
 }
 
 :root {
-  /* Brand (from official club logo — wins over PLAN §3 candidates) */
-  --brand-navy: #2f4481;
-  --brand-blue: #25488c;
-  --brand-gold: #f8a50a;
+  /* Brand palette (W5 brief) */
+  --brand-royal: #17458f;
+  --brand-azure: #0067c8;
+  --brand-gold: #f7a81b;
+  /* Legacy aliases (existing pages use brand-navy/brand-blue utilities) */
+  --brand-navy: var(--brand-royal);
+  --brand-blue: var(--brand-azure);
   /* Neutrals (PLAN §3) */
   --charcoal: #54565a;
   --ivory: #f7f5ef;
   --deep-navy: #102a52;
+  --white: #ffffff;
+
+  /* Typography */
+  --font-sans: var(--font-open-sans), "Open Sans", "Segoe UI", Arial,
+    Helvetica, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+
+  /* Spacing scale reference: 4px base — 4, 8, 12, 16, 24, 32, 48, 64px.
+     Tailwind v4 --spacing defaults to 0.25rem; do not override. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Motion */
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 300ms;
+  --motion-duration-slow: 600ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Focus indicator */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-color: var(--brand-azure);
+
+  /* Image treatment */
+  --image-radius: var(--radius-lg);
+  --image-shadow: 0 2px 12px rgb(16 42 82 / 0.12);
+  --image-overlay: linear-gradient(
+    to top,
+    rgb(16 42 82 / 0.72) 0%,
+    rgb(16 42 82 / 0.28) 45%,
+    transparent 100%
+  );
 
   /* Semantic tokens mapped onto shadcn/ui variables */
   --background: var(--ivory);
   --foreground: var(--deep-navy);
-  --card: #ffffff;
+  --card: var(--white);
   --card-foreground: var(--deep-navy);
-  --popover: #ffffff;
+  --popover: var(--white);
   --popover-foreground: var(--deep-navy);
-  --primary: var(--brand-navy);
-  --primary-foreground: #ffffff;
-  --secondary: #e8ecf5;
-  --secondary-foreground: var(--brand-navy);
+  --primary: var(--brand-royal);
+  --primary-foreground: var(--white);
+  --secondary: #e4eaf6;
+  --secondary-foreground: var(--brand-royal);
   --muted: #efede6;
   --muted-foreground: var(--charcoal);
   --accent: var(--brand-gold);
@@ -88,21 +137,21 @@
   --destructive: #b3261e;
   --border: #d9d6cc;
   --input: #d9d6cc;
-  --ring: var(--brand-blue);
-  --chart-1: var(--brand-navy);
-  --chart-2: var(--brand-blue);
+  --ring: var(--brand-azure);
+  --chart-1: var(--brand-royal);
+  --chart-2: var(--brand-azure);
   --chart-3: var(--brand-gold);
   --chart-4: var(--charcoal);
   --chart-5: var(--deep-navy);
   --radius: 0.625rem;
   --sidebar: var(--ivory);
   --sidebar-foreground: var(--deep-navy);
-  --sidebar-primary: var(--brand-navy);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8ecf5;
-  --sidebar-accent-foreground: var(--brand-navy);
+  --sidebar-primary: var(--brand-royal);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: #e4eaf6;
+  --sidebar-accent-foreground: var(--brand-royal);
   --sidebar-border: #d9d6cc;
-  --sidebar-ring: var(--brand-blue);
+  --sidebar-ring: var(--brand-azure);
 }
 
 @layer base {
@@ -110,9 +159,63 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Shared keyframes used by creative components */
+@keyframes kcrc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kcrc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Image treatment utility: rounded, shadowed photography per asset register */
+@layer components {
+  .kcrc-image {
+    border-radius: var(--image-radius);
+    box-shadow: var(--image-shadow);
+  }
+  .kcrc-image-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--image-overlay);
+    border-radius: inherit;
+    pointer-events: none;
   }
 }
