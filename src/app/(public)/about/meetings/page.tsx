@@ -24,12 +24,13 @@ export default function MeetingsPage() {
             Schedule and venue
           </h2>
           <p className="mt-3 text-charcoal">
-            The club meets weekly in Kimbolton. The exact day, time and venue
-            are confirmed on the{" "}
+            The club meets on Thursday evenings at two alternative venues:
+            The Snooty Tavern in Great Staughton and Grafham Water Sailing
+            Club in Perry. The next meeting is listed on the{" "}
             <Link href="/whats-on" className="font-medium text-brand-blue hover:underline">
               What&apos;s On calendar
             </Link>{" "}
-            — the next meeting is listed there with access notes.
+            with access notes.
           </p>
           {meeting ? (
             <p className="mt-3 text-sm text-muted-foreground">
@@ -42,9 +43,10 @@ export default function MeetingsPage() {
             Arranging a visit
           </h2>
           <p className="mt-3 text-charcoal">
-            Just turn up, or get in touch first so someone can meet you.
-            Access details for the venue are published with each meeting
-            listing.
+            Please contact the club beforehand so someone can meet you and
+            confirm the venue for that week — the club meets at two
+            alternating venues. Access details for the venue are published
+            with each meeting listing.
           </p>
           <div className="mt-5">
             <Button asChild>

@@ -6,7 +6,7 @@ import { EXTERNAL_LINKS } from "@/lib/content/site";
 export const metadata: Metadata = {
   title: "Country Fayre",
   description:
-    "The Country Fayre & Classic Car Show in the grounds of Kimbolton Castle, organised by the club&apos;s Charitable Trust with Bedford Castle Rotary Club.",
+    "The Country Fayre & Classic Car Show in the grounds of Kimbolton Castle, organised by Kimbolton Castle Rotary Club Charitable Trust (Registered Charity No 1202957).",
 };
 
 export default function CountryFayrePage() {
@@ -34,11 +34,14 @@ export default function CountryFayrePage() {
             Who organises it
           </h2>
           <p className="mt-3 text-charcoal">
-            The Fayre is organised by the Kimbolton Castle Rotary Club
-            Charitable Trust (registered charity no. 1202957), supported by
-            Bedford Castle Rotary Club. Sporting Bears Motor Club provides
-            the classic car element. Visitor information, tickets and booking
-            live on the official Fayre site — we don&apos;t duplicate them here.
+            The annual Country Fayre is organised by Kimbolton Castle Rotary
+            Club Charitable Trust (Registered Charity No 1202957). Bedford
+            Castle Rotary Club provides volunteers, as do other clubs, and
+            organises the raffle. Sporting Bears Motor Club provides the
+            classic car element and receives a proportion of net proceeds for
+            their children&apos;s charities. Visitor information, tickets and
+            booking live on the official Fayre site — we don&apos;t duplicate
+            them here.
           </p>
         </section>
         <div className="flex flex-wrap gap-3">
