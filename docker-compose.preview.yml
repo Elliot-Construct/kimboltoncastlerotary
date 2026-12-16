@@ -27,6 +27,7 @@ services:
     restart: unless-stopped
 
   setup:
+    restart: "no"
     build:
       context: .
       target: worker

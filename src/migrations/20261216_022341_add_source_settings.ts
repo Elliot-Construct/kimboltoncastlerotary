@@ -5,31 +5,31 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
    DO $$ BEGIN CREATE TYPE "public"."enum_sources_kind" AS ENUM('news', 'events'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
   DO $$ BEGIN CREATE TYPE "public"."enum_sources_moderation" AS ENUM('review', 'auto-approve'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
   CREATE TABLE IF NOT EXISTS "site_settings_social_links" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"url" varchar NOT NULL
+    "_order" integer NOT NULL,
+    "_parent_id" integer NOT NULL,
+    "id" varchar PRIMARY KEY NOT NULL,
+    "label" varchar NOT NULL,
+    "url" varchar NOT NULL
   );
-  
+
   CREATE TABLE IF NOT EXISTS "site_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"site_name" varchar,
-  	"tagline" varchar,
-  	"contact_email" varchar,
-  	"address" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+    "id" serial PRIMARY KEY NOT NULL,
+    "site_name" varchar,
+    "tagline" varchar,
+    "contact_email" varchar,
+    "address" varchar,
+    "updated_at" timestamp(3) with time zone,
+    "created_at" timestamp(3) with time zone
   );
-  
+
   CREATE TABLE IF NOT EXISTS "site_settings_texts" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer NOT NULL,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"text" varchar
+    "id" serial PRIMARY KEY NOT NULL,
+    "order" integer NOT NULL,
+    "parent_id" integer NOT NULL,
+    "path" varchar NOT NULL,
+    "text" varchar
   );
-  
+
   ALTER TABLE "sources" ADD COLUMN IF NOT EXISTS "feed_source_id" varchar;
   ALTER TABLE "sources" ADD COLUMN IF NOT EXISTS "kind" "enum_sources_kind" DEFAULT 'news' NOT NULL;
   ALTER TABLE "sources" ADD COLUMN IF NOT EXISTS "attribution" varchar;
