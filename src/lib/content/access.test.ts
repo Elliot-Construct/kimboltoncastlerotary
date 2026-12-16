@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getNewsBySlug,
+  getImportedNews,
+  getCalendarEvents,
   getPeople,
   getPublishedNews,
   getPublishedProjects,
@@ -326,5 +328,29 @@ describe("helpers", () => {
     expect(
       lexicalToParagraphs({ root: { children: [{ children: [{ text: "Hi" }] }] } }),
     ).toEqual(["Hi"]);
+  });
+});
+describe("public imported news", () => {
+  it("selects the stable feed ID and public approved news only", async () => {
+    const { payload, calls } = fakePayload([{ id: 99, title: "Headline", canonicalUrl: "https://www.rotarygbi.org/news/", publishedAtSource: "2026-12-01" }]);
+    setPayloadFactoryForTests(async () => payload);
+    const items = await getImportedNews({ id: "rotary-gbi", level: "gbi", attribution: "Configured GB&I attribution" });
+    expect(items[0]).toMatchObject({ source: "gbi", sourceLabel: "Configured GB&I attribution" });
+    expect(calls[0].options.where).toEqual({ and: [
+      { visibility: { equals: "public" } },
+      { moderationState: { equals: "approved" } },
+      { isEvent: { equals: false } },
+      { feedSource: { equals: "rotary-gbi" } },
+    ] });
+  });
+});
+
+describe("public calendar fallback", () => {
+  it("uses bundled events when the CMS has no records", async () => {
+    const { payload } = fakePayload();
+    setPayloadFactoryForTests(async () => payload);
+    const events = await getCalendarEvents();
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.map((event) => event.startsAt)).toEqual(events.map((event) => event.startsAt).sort());
   });
 });

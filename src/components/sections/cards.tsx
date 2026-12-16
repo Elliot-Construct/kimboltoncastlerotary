@@ -33,7 +33,7 @@ export function NewsCard({ item }: { item: NewsItem }) {
             {formatDate(item.publishedAt)}
           </time>
         </div>
-        <CardTitle className="text-card">
+        <CardTitle className="text-card-title">
           {href ? (
             isClub ? (
               <Link
@@ -74,7 +74,7 @@ export function EventCard({ event }: { event: ClubEvent }) {
         <time dateTime={event.startsAt} className="text-xs font-semibold uppercase tracking-wide text-brand-blue">
           {formatDate(event.startsAt)}
         </time>
-        <CardTitle className="text-card">
+        <CardTitle className="text-card-title">
           <Link
             href={`/whats-on/${event.slug}`}
             className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
@@ -97,7 +97,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-card">
+        <CardTitle className="text-card-title">
           <Link
             href={`/our-work/${project.category}/${project.slug}`}
             className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"

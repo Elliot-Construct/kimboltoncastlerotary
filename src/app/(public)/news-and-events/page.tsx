@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/sections/page-header";
 import { PhotoTile } from "@/components/sections/photo-tile";
 import { EventCard, NewsCard } from "@/components/sections/cards";
 import { BentoGrid } from "@/components/creative/bento-grid";
-import { getPublishedNews, getPublicEvents } from "@/lib/content/access";
+import { getPublishedNews, getCalendarEvents } from "@/lib/content/access";
 import { NEWS } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
 
@@ -26,16 +26,15 @@ export const metadata: Metadata = {
  */
 export default async function NewsAndEventsPage() {
   await connection();
-  const [cmsNews, events] = await Promise.all([getPublishedNews(), getPublicEvents()]);
+  const [cmsNews, events] = await Promise.all([getPublishedNews(), getCalendarEvents()]);
   // Local-first (matches /news): static club stories lead, CMS versions win
   // when they share a slug, then remaining CMS club items. External headlines
   // come from the CMS/feed merge only.
   const cmsBySlug = new Map(cmsNews.map((n) => [n.slug, n]));
   const clubNews = [
     ...NEWS.filter((n) => n.source === "club").map((n) => cmsBySlug.get(n.slug) ?? n),
-    ...cmsNews.filter((n) => n.source === "club" && !cmsBySlug.has(n.slug)),
+    ...cmsNews.filter((n) => n.source === "club" && !NEWS.some((item) => item.slug === n.slug)),
   ].slice(0, 2);
-  const widerNews = cmsNews.filter((n) => n.source !== "club").slice(0, 3);
   const upcoming = events.filter((e) => !e.cancelled && e.startsAt >= todayIso());
 
   return (
@@ -120,8 +119,14 @@ export default async function NewsAndEventsPage() {
             Beyond the club
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {widerNews.map((item) => (
-              <NewsCard key={item.slug} item={item} />
+            {[
+              ["district", "District 1070"],
+              ["gbi", "Rotary Great Britain & Ireland"],
+              ["international", "Rotary International"],
+            ].map(([source, label]) => (
+              <Link key={source} href={`/news?source=${source}`} className="rounded-xl border border-border bg-card p-5 font-semibold text-deep-navy transition-colors hover:text-brand-blue">
+                {label} →
+              </Link>
             ))}
           </div>
         </section>

@@ -48,6 +48,10 @@ const baseHeaders = [
   },
 ];
 
+if (process.env.PREVIEW_DEPLOYMENT === "1") {
+  baseHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" });
+}
+
 if (isProduction) {
   baseHeaders.push({
     key: "Strict-Transport-Security",
@@ -64,6 +68,7 @@ const nextConfig: NextConfig = {
   // CMS-backed and request-dynamic (connection() + revalidate = 0), which
   // cacheComponents rejects. Static prerender returns where content allows.
   output: "standalone",
+  experimental: { globalNotFound: true },
   turbopack: {
     // Worktrees junction node_modules to the main checkout, so package
     // realpaths live outside this directory. Keep the turbopack root at

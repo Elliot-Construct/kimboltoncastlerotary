@@ -24,6 +24,8 @@ import type {
   ProjectCategory,
   ProjectStatus,
 } from "./data";
+import { EVENTS } from "./data";
+import type { SourceConfig } from "@/lib/feeds/source-config";
 import { CLUB, SITE_NAME, SITE_TAGLINE } from "./site";
 import { formatDate } from "@/lib/format";
 
@@ -336,14 +338,9 @@ export async function getPublishedNews(options: AccessQueryOptions = {}): Promis
 }
 
 /** Syndicated news from the imported-items collection, by source key. */
-export async function getImportedNews(source: "district" | "gbi" | "international", limit = 12): Promise<CmsNewsItem[]> {
+export async function getImportedNews(source: Pick<SourceConfig, "id" | "level" | "attribution">, limit = 12): Promise<CmsNewsItem[]> {
   const payload = await cms();
   if (!payload) return [];
-  const sourceIds: Record<string, number[]> = {
-    district: [],
-    gbi: [2],
-    international: [1],
-  };
   try {
     const { docs } = await payload.find({
       collection: "imported-items",
@@ -352,7 +349,7 @@ export async function getImportedNews(source: "district" | "gbi" | "internationa
           { visibility: { equals: "public" } },
           { moderationState: { equals: "approved" } },
           { isEvent: { equals: false } },
-          sourceIds[source].length ? { source: { in: sourceIds[source] } } : {},
+          { feedSource: { equals: source.id } },
         ],
       },
       sort: "-publishedAtSource",
@@ -366,8 +363,8 @@ export async function getImportedNews(source: "district" | "gbi" | "internationa
         title: String(doc.title ?? ""),
         summary: String(doc.excerpt ?? ""),
         publishedAt: String(doc.publishedAtSource ?? ""),
-        source,
-        sourceLabel: source === "gbi" ? "Rotary GB&I" : source === "international" ? "Rotary International" : "District 1070",
+        source: source.level,
+        sourceLabel: source.attribution,
         url: String(doc.canonicalUrl ?? ""),
         author: doc.authorCredit ? String(doc.authorCredit) : undefined,
         image: doc.imageUrl ? { src: String(doc.imageUrl), alt: String(doc.title ?? "") } : undefined,
@@ -470,6 +467,13 @@ export async function getPublicEvents(options: AccessQueryOptions = {}): Promise
   } catch {
     return [];
   }
+}
+
+/** Public calendar: the CMS overrides bundled entries with matching slugs. */
+export async function getCalendarEvents(): Promise<ClubEvent[]> {
+  const items = new Map(EVENTS.map((event) => [event.slug, event]));
+  for (const event of await getPublicEvents({ limit: 200 })) items.set(event.slug, event);
+  return [...items.values()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
 /**

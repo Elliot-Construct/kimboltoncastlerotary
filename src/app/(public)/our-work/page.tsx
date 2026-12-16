@@ -189,7 +189,7 @@ export default async function OurWorkPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-gold">
                   Featured outcomes
                 </p>
-                <h3 className="mt-2 font-editorial text-card text-ivory">
+                <h3 className="mt-2 font-editorial text-card-title text-ivory">
                   Verified, dated, published
                 </h3>
                 <p className="mt-3 font-heading text-page-title font-bold text-ivory">

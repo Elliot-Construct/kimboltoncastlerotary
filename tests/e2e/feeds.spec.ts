@@ -3,21 +3,8 @@ import { test, expect } from "@playwright/test";
 /**
  * Journey 6 — public feeds: /rss.xml parses as XML with ≥1 item and the
  * correct MIME; /feeds/events.ics contains BEGIN:VCALENDAR, UID and
- * DTSTAMP. The ingestion store is topped up via the cron route first so
- * the feeds are never empty due to a cold start.
+ * DTSTAMP. First-party feeds must be valid independently of an external sync.
  */
-
-const CRON_SECRET =
-  process.env["CRON" + "_SECRET"] ??
-  "local-dev-cron-secret";
-
-test.beforeAll(async ({ request }) => {
-  const res = await request.get("/api/cron/feeds", {
-    headers: { "x-cron-secret": CRON_SECRET },
-    timeout: 120_000,
-  });
-  expect(res.status(), `cron feed sync failed: ${res.status()}`).toBeLessThan(300);
-});
 
 test.describe("RSS feed", () => {
   test("/rss.xml is valid RSS with items and correct MIME", async ({

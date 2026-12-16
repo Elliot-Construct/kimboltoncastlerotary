@@ -34,7 +34,7 @@ export function TracingBeam({ className = "" }: { className?: string }) {
             from="200"
             to="0"
             dur="4s"
-            repeatCount="indefinite"
+            repeatCount="1"
           />
         )}
       </line>

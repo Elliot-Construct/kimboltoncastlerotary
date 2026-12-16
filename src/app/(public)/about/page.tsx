@@ -315,7 +315,7 @@ export default function AboutPage() {
           </div>
           <div className="lg:col-span-5">
             <div className="rounded-xl border border-border bg-card p-6">
-              <h3 className="font-editorial text-card text-deep-navy">
+              <h3 className="font-editorial text-card-title text-deep-navy">
                 Come and meet us
               </h3>
               <p className="mt-2 text-sm text-charcoal">

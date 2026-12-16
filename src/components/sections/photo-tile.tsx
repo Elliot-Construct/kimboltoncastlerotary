@@ -87,7 +87,7 @@ export function PhotoTile({
       <div
         className={cn(
           "relative w-full overflow-hidden bg-muted",
-          imageAspect === "fill" ? "h-full min-h-0 flex-1" : undefined,
+          imageAspect === "fill" ? "aspect-video lg:aspect-auto lg:min-h-0 lg:flex-1" : undefined,
           imageAspect !== "fill" && aspect === "16/9" && "aspect-[16/9]",
           imageAspect !== "fill" && aspect === "4/3" && "aspect-[4/3]",
           imageAspect !== "fill" && aspect === "1/1" && "aspect-square",
@@ -105,7 +105,7 @@ export function PhotoTile({
         />
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-heading text-card font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
+        <h3 className="font-heading text-card-title font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
           {title}
         </h3>
         <p className="mt-1 text-xs font-medium uppercase tracking-wide text-brand-blue">

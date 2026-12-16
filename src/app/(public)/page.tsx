@@ -13,10 +13,10 @@ import { AREAS_OF_WORK, EXTERNAL_LINKS } from "@/lib/content/site";
 import {
   getPublishedNews,
   getPublishedProjects,
-  getPublicEvents,
+  getCalendarEvents,
   getSiteSettings,
 } from "@/lib/content/access";
-import { NEWS } from "@/lib/content/data";
+import { NEWS, PROJECTS } from "@/lib/content/data";
 import { todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
@@ -101,9 +101,11 @@ export default async function HomePage() {
     getSiteSettings(),
     getPublishedNews(),
     getPublishedProjects(),
-    getPublicEvents(),
+    getCalendarEvents(),
   ]);
-  const featured = projects.filter((p) => p.featured).slice(0, 3);
+  const projectBySlug = new Map(PROJECTS.map((p) => [p.slug, p]));
+  for (const project of projects) projectBySlug.set(project.slug, project);
+  const featured = [...projectBySlug.values()].filter((p) => p.featured).slice(0, 3);
   const upcoming = events.filter((e) => !e.cancelled && e.startsAt >= todayIso());
   // Local-first (matches /news): static club stories lead, CMS versions win
   // when they share a slug — so verified club content is never displaced by
@@ -111,7 +113,7 @@ export default async function HomePage() {
   const cmsBySlug = new Map(news.map((n) => [n.slug, n]));
   const clubNews = [
     ...NEWS.filter((n) => n.source === "club").map((n) => cmsBySlug.get(n.slug) ?? n),
-    ...news.filter((n) => n.source === "club" && !cmsBySlug.has(n.slug)),
+    ...news.filter((n) => n.source === "club" && !NEWS.some((item) => item.slug === n.slug)),
   ].slice(0, 2);
 
   return (
@@ -213,7 +215,7 @@ export default async function HomePage() {
             aria-label="How the club works"
             className="self-start rounded-xl border border-border bg-card p-6"
           >
-            <h3 className="font-heading text-card font-semibold text-deep-navy">
+            <h3 className="font-heading text-card-title font-semibold text-deep-navy">
               How we work
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-charcoal">
@@ -424,6 +426,7 @@ export default async function HomePage() {
               src="/images/rotary/country-fayre-classic-cars.jpg"
               alt="A smiling man in a bowler hat, waistcoat and cravat poses beside a maroon 1920s Rolls-Royce with chrome grille at an outdoor classic car show"
               className="h-full w-full object-cover"
+              loading="lazy"
             />
             <figcaption className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-deep-navy/90 to-transparent p-3 text-xs text-ivory">
               A classic at the Fayre beneath Kimbolton Castle. Photo: KCRC

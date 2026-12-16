@@ -10,8 +10,11 @@ test.describe("W6 §19 design regression", () => {
   for (const route of ROUTES) {
     test(`no broken images on ${route}`, async ({ page }) => {
       await page.goto(route);
-      const broken = await page.$$eval("img", (imgs) =>
-        imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
+      const broken = await page.$$eval("img", async (imgs) => {
+        for (const img of imgs) img.loading = "eager";
+        await Promise.allSettled(imgs.map((img) => img.decode()));
+        return imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src);
+      },
       );
       expect(broken, `broken images: ${broken.join(", ")}`).toHaveLength(0);
     });
@@ -33,7 +36,7 @@ test.describe("W6 §19 design regression", () => {
 
   test("CTAs resolve", async ({ page }) => {
     await page.goto("/");
-    for (const href of ["/get-involved/visit", "/our-work"]) {
+    for (const href of ["/get-involved", "/our-work"]) {
       const res = await page.request.get(href);
       expect(res.status()).toBe(200);
     }
@@ -43,5 +46,6 @@ test.describe("W6 §19 design regression", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".kcrc-hero-enter-image")).toHaveCSS("animation-name", "none");
   });
 });

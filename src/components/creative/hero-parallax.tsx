@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useReducedMotion } from "./use-reduced-motion";
 
 /**
@@ -30,18 +30,20 @@ export function HeroParallax({
 }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
+
 
   useEffect(() => {
-    if (reduced) return;
     const el = ref.current;
     if (!el) return;
+    if (reduced) { el.style.removeProperty("--hero-offset"); return; }
     let raf = 0;
     const onScroll = () => {
-      cancelAnimationFrame(raf);
+      if (raf) return;
       raf = requestAnimationFrame(() => {
+        raf = 0;
         const rect = el.getBoundingClientRect();
-        setOffset(Math.max(-80, Math.min(80, -rect.top * 0.15)));
+        const max = rect.height * 0.048;
+        el.style.setProperty("--hero-offset", `${Math.max(-max, Math.min(max, -rect.top * 0.15))}px`);
       });
     };
     onScroll();
@@ -66,8 +68,8 @@ export function HeroParallax({
         <img
           src={src}
           alt={alt}
-          className="h-full w-full object-cover"
-          style={reduced ? undefined : { transform: `translateY(${offset}px) scale(1.1)` }}
+          className="h-full w-full object-cover md:object-[50%_18%] motion-safe:transform-[translateY(var(--hero-offset,0px))_scale(1.1)]"
+          fetchPriority="high"
         />
       </div>
       {/* Full-width overlay layer: spans the whole hero region, never the

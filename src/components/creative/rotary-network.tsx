@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "./use-reduced-motion";
 
 /**
@@ -39,6 +40,16 @@ function Node({ cx, cy, r = 30 }: { cx: number; cy: number; r?: number }) {
 
 export function RotaryNetwork({ className = "" }: { className?: string }) {
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (reduced || !ref.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { threshold: 0.15 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [reduced]);
 
   // Horizontal layout: nodes on a rail, labels beneath.
   const hx = [130, 390, 650, 910];
@@ -51,7 +62,7 @@ export function RotaryNetwork({ className = "" }: { className?: string }) {
   const vy = [70, 210, 350, 490];
 
   return (
-    <div data-creative="rotary-network" className={className}>
+    <div ref={ref} data-creative="rotary-network" className={className}>
       {/* Desktop / tablet: horizontal rail */}
       <svg
         role="img"
@@ -73,7 +84,7 @@ export function RotaryNetwork({ className = "" }: { className?: string }) {
           />
         ))}
         {/* Travelling beams (decorative; suppressed under reduced motion) */}
-        {!reduced &&
+        {visible && !reduced &&
           hx.slice(0, -1).map((x, i) => (
             <circle
               key={`h-beam-${i}`}
@@ -87,8 +98,8 @@ export function RotaryNetwork({ className = "" }: { className?: string }) {
               <animateMotion
                 dur="2.6s"
                 begin={`${i * 0.85}s`}
-                repeatCount="indefinite"
-                path={`M${x + r},${hy} L${hx[i + 1] - r},${hy}`}
+                repeatCount="1"
+                path={`M0,0 H${hx[i + 1] - x - 2 * r}`}
               />
             </circle>
           ))}
@@ -149,7 +160,7 @@ export function RotaryNetwork({ className = "" }: { className?: string }) {
             strokeWidth="2.5"
           />
         ))}
-        {!reduced &&
+        {visible && !reduced &&
           vy.slice(0, -1).map((y, i) => (
             <circle
               key={`v-beam-${i}`}
@@ -161,8 +172,8 @@ export function RotaryNetwork({ className = "" }: { className?: string }) {
               <animateMotion
                 dur="2.6s"
                 begin={`${i * 0.85}s`}
-                repeatCount="indefinite"
-                path={`M${vx},${y + r} L${vx},${vy[i + 1] - r}`}
+                repeatCount="1"
+                path={`M0,0 V${vy[i + 1] - y - 2 * r}`}
               />
             </circle>
           ))}

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EventCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
-import { getPublicEvents } from "@/lib/content/access";
-import { pastEvents, upcomingEvents } from "@/lib/content/data";
+import { getCalendarEvents } from "@/lib/content/access";
 import { todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
@@ -32,6 +31,11 @@ const CATEGORIES = [
 export default async function WhatsOnPage({ searchParams }: Props) {
   await connection();
   return (
+    <>
+      <PageHeader
+        title="What's on"
+        lede="Upcoming public events and meetings. Past events are kept for reference."
+      />
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-4 py-12">
@@ -41,6 +45,7 @@ export default async function WhatsOnPage({ searchParams }: Props) {
     >
       <CalendarHub searchParams={searchParams} />
     </Suspense>
+    </>
   );
 }
 
@@ -51,13 +56,9 @@ async function CalendarHub({ searchParams }: Props) {
   const today = todayIso();
 
   // W5E §12: CMS events are authoritative; static registry is the fallback.
-  const cmsEvents = await getPublicEvents({ limit: 200 });
-  const cmsSlugs = new Set(cmsEvents.map((e) => e.slug));
-  const staticBase = view === "past" ? pastEvents(today) : upcomingEvents(today);
-  const base = [
-    ...cmsEvents,
-    ...staticBase.filter((e) => !cmsSlugs.has(e.slug)),
-  ].sort((a, b) =>
+  const base = (await getCalendarEvents()).filter((event) =>
+    view === "past" ? event.startsAt < today : event.startsAt >= today
+  ).sort((a, b) =>
     view === "past" ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt),
   );
   const events = category
@@ -66,10 +67,7 @@ async function CalendarHub({ searchParams }: Props) {
 
   return (
     <>
-      <PageHeader
-        title="What's on"
-        lede="Upcoming public events and meetings. Past events are kept for reference."
-      />
+
       <div className="mx-auto max-w-6xl px-4 py-12">
         <form method="get" action="/whats-on" className="mb-8 flex flex-wrap items-end gap-3">
           <div className="space-y-1">

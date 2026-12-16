@@ -6,14 +6,12 @@ import { Suspense } from "react";
 import { NewsCard, EventCard } from "@/components/sections/cards";
 import { PageHeader } from "@/components/sections/page-header";
 import { AnimatedList } from "@/components/creative/animated-list";
-import { getPublishedNews, getPublicEvents, getImportedNews } from "@/lib/content/access";
+import { getPublishedNews, getCalendarEvents, getImportedNews } from "@/lib/content/access";
 import {
-  EVENTS,
   newsBySource,
   type NewsItem,
 } from "@/lib/content/data";
-import { getFeedStore, getSourceConfigs } from "@/jobs/feed-sync";
-import { SOURCE_CONFIG_BY_ID } from "@/lib/feeds/source-config";
+import { getSourceConfigs } from "@/jobs/feed-sync";
 import { formatDate, todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
@@ -37,11 +35,6 @@ const SOURCES: { value: NewsItem["source"] | "all"; label: string }[] = [
   { value: "international", label: "International" },
 ];
 
-/** Feed source id → hub source bucket. */
-const FEED_SOURCE_BUCKET: Record<string, NewsItem["source"]> = {
-  "rotary-international": "international",
-  "rotary-gbi": "gbi",
-};
 
 /** Wider-Rotary sections per W6 brief §10.3, with curated fallbacks. */
 const WIDER_SECTIONS: {
@@ -87,54 +80,21 @@ async function clubNewsFromCms(): Promise<NewsItem[]> {
   }));
 }
 
-/** External headlines from the durable feed store.
- *  Moderation (§13.4): approved items only — pending/hidden are absent
- *  from this public surface. Paused sources stop publishing. Imported
- *  content is attributed to its source. */
+/** Published imported news uses the durable editorial records only. */
 async function externalNews(): Promise<NewsItem[]> {
-  try {
-    const store = getFeedStore();
-    const [entries, configs] = await Promise.all([
-      store.listAll(),
-      getSourceConfigs(),
-    ]);
-    const enabled = new Set(
-      configs.filter((c) => c.enabled).map((c) => c.id),
-    );
-    const fromStore = entries
-      .filter((e) => e.entry.kind === "news")
-      .filter((e) => e.moderationState === "approved")
-      .filter((e) => enabled.has(e.entry.source))
-      .map((e): NewsItem | null => {
-        const bucket = FEED_SOURCE_BUCKET[e.entry.source];
-        if (!bucket) return null;
-        const attribution = SOURCE_CONFIG_BY_ID[e.entry.source]?.attribution;
-        return {
-          slug: e.entry.externalId ?? e.entry.url,
-          title: e.entry.title,
-          summary: e.entry.summary ?? "",
-          source: bucket,
-          sourceLabel: attribution ?? bucket,
-          publishedAt: e.entry.publishedAt,
-          url: e.entry.url,
-        };
-      })
-      .filter((n): n is NewsItem => n !== null);
-    if (fromStore.length) return fromStore;
-    // Store cold or empty: read the durable imported-items collection directly.
-    const [gbi, intl] = await Promise.all([
-      getImportedNews("gbi"),
-      getImportedNews("international"),
-    ]);
-    return [...gbi, ...intl];
-  } catch {
-    return []; // Feed store cold: external section simply empty.
-  }
+  const configs = await getSourceConfigs();
+  const sources = configs.filter((config) => config.enabled && config.kind === "news");
+  return (await Promise.all(sources.map((source) => getImportedNews(source)))).flat();
 }
 
 export default async function NewsPage({ searchParams }: Props) {
   await connection();
   return (
+    <>
+      <PageHeader
+        title="News & Stories"
+        lede="One hub for club stories and verified headlines from across Rotary — every item attributed to its source."
+      />
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-4 py-12">
@@ -144,6 +104,7 @@ export default async function NewsPage({ searchParams }: Props) {
     >
       <NewsHub searchParams={searchParams} />
     </Suspense>
+    </>
   );
 }
 
@@ -178,7 +139,7 @@ async function NewsHub({ searchParams }: Props) {
     Promise.resolve(newsBySource("all")),
     clubNewsFromCms(),
     externalNews(),
-    getPublicEvents({ limit: 20 }),
+    getCalendarEvents(),
   ]);
 
   // Local-first: club stories (static + CMS) ahead of external headlines.
@@ -203,20 +164,11 @@ async function NewsHub({ searchParams }: Props) {
 
   // Upcoming events preview (§10.1 item 3).
   const today = todayIso();
-  const upcoming = [
-    ...cmsEvents.filter((e) => !e.cancelled && e.startsAt >= today),
-    ...EVENTS.filter((e) => !e.cancelled && e.startsAt >= today),
-  ]
-    .filter((e, i, arr) => arr.findIndex((m) => m.slug === e.slug) === i)
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
-    .slice(0, 3);
+  const upcoming = cmsEvents.filter((e) => !e.cancelled && e.startsAt >= today).slice(0, 3);
 
   return (
     <>
-      <PageHeader
-        title="News & Stories"
-        lede="One hub for club stories and verified headlines from across Rotary — every item attributed to its source."
-      />
+
       <div className="mx-auto max-w-6xl px-4 py-12">
         <nav aria-label="Filter by source" className="mb-8">
           <ul className="flex flex-wrap gap-2">
@@ -224,6 +176,7 @@ async function NewsHub({ searchParams }: Props) {
               <li key={s.value}>
                 <Link
                   href={s.value === "all" ? "/news" : `/news?source=${s.value}`}
+                  scroll={false}
                   aria-current={source === s.value ? "true" : undefined}
                   className={`inline-block rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue ${
                     source === s.value
@@ -249,15 +202,15 @@ async function NewsHub({ searchParams }: Props) {
                 >
                   Featured club story
                 </h2>
-                <article className="overflow-hidden rounded-xl border border-border bg-card">
+                <article className={`overflow-hidden rounded-xl border border-border bg-card ${featured.image?.portrait ? "md:grid md:grid-cols-[minmax(0,2fr)_3fr]" : ""}`}>
                   {featured.image ? (
-                    <div className="relative aspect-[21/9] w-full overflow-hidden bg-muted">
+                    <div className={`relative w-full overflow-hidden bg-muted ${featured.image.portrait ? "aspect-[4/3] md:aspect-auto md:min-h-80" : "aspect-[21/9]"}`}>
                       <Image
                         src={featured.image.src}
                         alt={featured.image.alt}
                         fill
                         sizes="(max-width: 72rem) 100vw, 72rem"
-                        className="object-cover"
+                        className={featured.image.portrait ? "object-cover object-top" : "object-cover"}
                         priority
                       />
                     </div>

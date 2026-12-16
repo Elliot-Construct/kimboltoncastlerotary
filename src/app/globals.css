@@ -37,8 +37,8 @@
   --text-section: clamp(1.625rem, 1.39rem + 1.18vw, 2.5rem);
   --text-section--line-height: 1.15;
   --text-section--letter-spacing: -0.01em;
-  --text-card: clamp(1.125rem, 1.05rem + 0.39vw, 1.5rem);
-  --text-card--line-height: 1.25;
+  --text-card-title: clamp(1.125rem, 1.05rem + 0.39vw, 1.5rem);
+  --text-card-title--line-height: 1.25;
   --text-body: clamp(1rem, 0.97rem + 0.16vw, 1.125rem);
   --text-body--line-height: 1.6;
   --text-nav: clamp(0.875rem, 0.85rem + 0.13vw, 1rem);
@@ -197,6 +197,9 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+  html[data-scroll-behavior="smooth"] {
     scroll-behavior: smooth;
   }
   :focus-visible {
@@ -204,12 +207,13 @@
     outline-offset: var(--focus-offset);
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html[data-scroll-behavior="smooth"] {
       scroll-behavior: auto;
     }
     *,
     *::before,
     *::after {
+      animation-delay: 0ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -309,11 +313,14 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
 .kcrc-hero-enter-image {
   animation: kcrc-hero-image-in 900ms var(--motion-ease-out) both;
 }
 .kcrc-hero-enter-text {
   animation: kcrc-hero-text-in 600ms var(--motion-ease-out) both;
+}
+
 }
 
 /* Explicit bento composition (W6 brief §6.1): designed grid areas rather

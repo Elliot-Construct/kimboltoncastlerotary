@@ -1,0 +1,65 @@
+# Coolify PR previews ONLY. Each Compose deployment gets its own PostgreSQL
+# volume; no production DB, mail service, fixed container names or host ports.
+services:
+  app:
+    build:
+      context: .
+      target: production
+      args:
+        PREVIEW_DEPLOYMENT: "1"
+    expose:
+      - "3000"
+    environment:
+      PREVIEW_DEPLOYMENT: "1"
+      DATABASE_URL: postgres://rotary:${PREVIEW_DB_PASSWORD:?Required}@db:5432/rotary_preview
+      PAYLOAD_SECRET: ${PREVIEW_PAYLOAD_SECRET:?Required}
+      PAYLOAD_DB_PUSH: "false"
+      PAYLOAD_SERVERURL: ${COOLIFY_URL:-http://localhost:3000}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      FORM_RECIPIENT_EMAIL: preview@example.invalid
+      CRON_SECRET: ${PREVIEW_CRON_SECRET:?Required}
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  setup:
+    build:
+      context: .
+      target: worker
+    environment:
+      DATABASE_URL: postgres://rotary:${PREVIEW_DB_PASSWORD:?Required}@db:5432/rotary_preview
+      PAYLOAD_SECRET: ${PREVIEW_PAYLOAD_SECRET:?Required}
+      PAYLOAD_DB_PUSH: "false"
+      PAYLOAD_CONFIG_PATH: src/payload/payload.config.ts
+      ADMIN_EMAIL: preview-admin@example.invalid
+      ADMIN_PASSWORD: ${PREVIEW_ADMIN_PASSWORD:?Required}
+    command: ["sh", "-ec", "node --import tsx node_modules/payload/bin.js migrate && node --import tsx scripts/create-admin.ts"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rotary
+      POSTGRES_PASSWORD: ${PREVIEW_DB_PASSWORD:?Required}
+      POSTGRES_DB: rotary_preview
+    volumes:
+      - preview-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rotary -d rotary_preview"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+
+volumes:
+  preview-db:

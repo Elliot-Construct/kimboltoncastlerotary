@@ -11,9 +11,10 @@ FROM node:26-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+ARG PREVIEW_DEPLOYMENT=0
+ENV NEXT_TELEMETRY_DISABLED=1 PREVIEW_DEPLOYMENT=$PREVIEW_DEPLOYMENT
 # Build-time config collection (payload.config.ts) requires these.
-ENV DATABASE_URL=postgres://postgres:***@db:5432/kcr_dev PAYLOAD_SECRET=***
+ENV DATABASE_URL=postgres://build:build@localhost:5432/build PAYLOAD_SECRET=build-placeholder-only
 RUN npm run build
 
 # ---- production ----

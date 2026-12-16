@@ -14,22 +14,24 @@ const PW =
 // Payload/Next combination; see app-bug note in the W4 report).
 // The suite cleans up its own records (W6 brief §10.4): the doc is removed
 // in a finally block, with the global teardown as the safety net.
-test("admin login, publish via API with session, appear on /news", async ({ page }) => {
+test("admin login, publish via API with session, appear on /news", async ({ page, baseURL }) => {
   const admin = new AdminPage(page);
   await admin.login("admin@example.com", PW);
-  await page.waitForURL(/\/admin/, { timeout: 30_000 });
+  await page.waitForURL(/\/admin\/?$/, { timeout: 30_000 });
 
-  const ctx = await pwRequest.newContext();
-  const login = await ctx.post("http://localhost:3000/api/users/login", {
+  const ctx = await pwRequest.newContext({ baseURL });
+  const login = await ctx.post("/api/users/login", {
     multipart: { _payload: JSON.stringify({ email: "admin@example.com", password: PW }) },
   });
   expect(login.ok(), `rest login failed: ${login.status()}`).toBeTruthy();
   const { token } = (await login.json()) as { token: string };
+  await ctx.dispose();
+  const api = await pwRequest.newContext({ baseURL, extraHTTPHeaders: { Authorization: `JWT ${token}` } });
 
   const title = `E2E published ${Date.now()}`;
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const res = await ctx.post("http://localhost:3000/api/news", {
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+  const res = await api.post("/api/news", {
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
     data: {
       title,
       slug,
@@ -43,23 +45,25 @@ test("admin login, publish via API with session, appear on /news", async ({ page
   expect(res.ok(), `news create failed: ${res.status()} ${body.slice(0, 200)}`).toBeTruthy();
   // The /news hub merges CMS club news; first-party DB news is verified
   // through the API until the hub merge is asserted in news-hub.spec.
-  const read = await ctx.get(
-    `http://localhost:3000/api/news?where[title][equals]=${encodeURIComponent(title)}`,
-    { headers: { authorization: `Bearer ${token}` } },
+  const read = await api.get(
+    `/api/news?where[title][equals]=${encodeURIComponent(title)}`,
+    { headers: { authorization: `JWT ${token}` } },
   );
   const readJson = (await read.json()) as { docs?: { id?: number; status?: string }[] };
   expect(readJson.docs?.[0]?.status).toBe("published");
 
-  // Cleanup: remove the doc this test created.
+  // Cleanup even when the public-surface assertion fails.
   try {
+    await page.goto("/news?source=club");
+    await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
     const docId = readJson.docs?.[0]?.id;
     if (docId !== undefined) {
-      const del = await ctx.delete(`http://localhost:3000/api/news/${docId}`, {
-        headers: { authorization: `Bearer ${token}` },
+      const del = await api.delete(`/api/news/${docId}`, {
+        headers: { authorization: `JWT ${token}` },
       });
       expect(del.ok(), `news cleanup failed: ${del.status()}`).toBeTruthy();
     }
   } finally {
-    await ctx.dispose();
+    await api.dispose();
   }
 });

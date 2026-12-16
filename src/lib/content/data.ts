@@ -16,6 +16,7 @@ export type ProjectStatus = "planned" | "active" | "completed" | "archived";
  * referenced here (see docs/source-registry.md).
  */
 export interface ArticleImage {
+  portrait?: boolean;
   src: string;
   alt: string;
   caption?: string;
@@ -324,6 +325,7 @@ export const NEWS: NewsItem[] = [
     ],
     image: {
       src: "/images/rotary/alex-tudor-28-may-2026.jpg",
+      portrait: true,
       alt: "Alex Tudor speaking at the club's Charter Night in the state rooms of Kimbolton Castle",
       caption: "Alex Tudor at the Charter Night, Kimbolton Castle, 28 May 2026",
       credit: "KCRC archive",

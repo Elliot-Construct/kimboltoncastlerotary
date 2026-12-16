@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CONTACT_CTA, PRIMARY_NAV, EXTERNAL_LINKS } from "@/lib/content/site";
+import { CONTACT_CTA, PRIMARY_NAV } from "@/lib/content/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,7 +34,8 @@ export function SiteHeader() {
   }, [open]);
 
   const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    pathname === href || pathname.startsWith(`${href}/`) ||
+    (href === "/news-and-events" && ["/news", "/whats-on", "/country-fayre"].some((route) => pathname === route || pathname.startsWith(`${route}/`)));
 
   const linkClass = (href: string) =>
     cn(
@@ -68,7 +69,7 @@ export function SiteHeader() {
               <li key={href}>
                 <Link
                   href={href}
-                  aria-current={isActive(href) ? "page" : undefined}
+                  aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined}
                   className={linkClass(href)}
                 >
                   {label}
@@ -102,7 +103,9 @@ export function SiteHeader() {
 
       <div
         id="mobile-nav"
-        className={cn("border-t border-border bg-card lg:hidden", !open && "hidden")}
+        inert={!open}
+        aria-hidden={!open}
+        className={cn("absolute inset-x-0 top-full border-b border-border bg-card shadow-lg lg:hidden motion-safe:transition-[opacity,transform] motion-safe:duration-200", open ? "translate-y-0 opacity-100" : "invisible pointer-events-none -translate-y-2 opacity-0")}
       >
         <nav aria-label="Mobile">
           <ul className="kcrc-container py-2">
@@ -110,7 +113,7 @@ export function SiteHeader() {
               <li key={href} className="border-b border-border/60 last:border-0">
                 <Link
                   href={href}
-                  aria-current={isActive(href) ? "page" : undefined}
+                  aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined}
                   className={cn(
                     "block py-3 text-base",
                     isActive(href)
@@ -137,11 +140,6 @@ export function SiteHeader() {
         </nav>
       </div>
 
-      {/* Wider Rotary links live in the header utility area for screen readers */}
-      <div className="sr-only">
-        <a href={EXTERNAL_LINKS.rotaryInternational}>Rotary International</a>
-        <a href={EXTERNAL_LINKS.rotaryGbI}>Rotary Great Britain &amp; Ireland</a>
-      </div>
     </header>
   );
 }

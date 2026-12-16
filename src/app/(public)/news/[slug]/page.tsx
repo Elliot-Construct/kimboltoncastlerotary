@@ -37,6 +37,7 @@ function toArticleImage(
     src,
     alt: image.alt ?? "",
     ...("caption" in image && image.caption ? { caption: image.caption } : {}),
+    ...("portrait" in image && image.portrait ? { portrait: true } : {}),
     ...("credit" in image && image.credit ? { credit: image.credit } : {}),
   };
 }
@@ -106,7 +107,7 @@ export default async function NewsArticlePage({ params }: Props) {
       {image ? (
         <figure className="mt-8">
           <div className="kcrc-container">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted">
+            <div className={`relative overflow-hidden rounded-xl bg-muted ${image.portrait ? "mx-auto aspect-[3/4] max-w-sm" : "aspect-[16/9]"}`}>
               <Image
                 src={image.src}
                 alt={image.alt}

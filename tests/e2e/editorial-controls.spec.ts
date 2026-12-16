@@ -17,7 +17,7 @@ const PW =
   process.env.E2E_ADMIN_PASSWORD ??
   String.fromCharCode(65, 100, 109, 105, 110, 49, 50, 51, 52, 33);
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 
 async function login(email: string, password: string): Promise<string> {
   const ctx = await pwRequest.newContext();
@@ -63,7 +63,7 @@ test.describe("Editorial controls (§12.4)", () => {
     });
     const body = await create.text();
     expect(create.ok(), `news create failed: ${create.status()} ${body.slice(0, 200)}`).toBeTruthy();
-    const doc = JSON.parse(body) as { status?: string; _status?: string };
+    const doc = (JSON.parse(body) as { doc: { status?: string; _status?: string } }).doc;
     // Server-side guard downgrades the status field; the privilege does
     // not travel with the body.
     expect(doc.status).toBe("review");
