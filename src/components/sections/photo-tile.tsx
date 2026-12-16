@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,6 @@ export function PhotoTile({
   focalSm?: string;
   sizes?: string;
 }) {
-  const [active, setActive] = useState(false);
   // grid-area belongs on the grid item (the Link) only; the fill-positioned
   // Image must not repeat it, or area locators match the tile twice.
   const focalStyle = {
@@ -72,22 +71,17 @@ export function PhotoTile({
       data-span={span}
       style={gridArea ? { gridArea } : undefined}
       data-creative="photo-tile"
-      onMouseEnter={() => setActive(true)}
-      onMouseLeave={() => setActive(false)}
-      onFocus={() => setActive(true)}
-      onBlur={() => setActive(false)}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
+        "kcrc-interactive-card group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card text-card-foreground",
         "transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-out)]",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
-        active && "-translate-y-1 shadow-lg",
         className,
       )}
     >
       <div
         className={cn(
           "relative w-full overflow-hidden bg-muted",
-          imageAspect === "fill" ? "h-full min-h-0 flex-1" : undefined,
+          imageAspect === "fill" ? "aspect-video lg:aspect-auto lg:min-h-0 lg:flex-1" : undefined,
           imageAspect !== "fill" && aspect === "16/9" && "aspect-[16/9]",
           imageAspect !== "fill" && aspect === "4/3" && "aspect-[4/3]",
           imageAspect !== "fill" && aspect === "1/1" && "aspect-square",
@@ -101,20 +95,20 @@ export function PhotoTile({
           fill
           sizes={sizes}
           style={focalStyle}
-          className="kcrc-focal object-cover transition-transform duration-[var(--motion-duration-slow)] ease-[var(--motion-ease-out)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
+          className="kcrc-focal object-cover transition-transform duration-[var(--motion-duration-slow)] ease-[var(--motion-ease-out)] motion-safe:group-hover:scale-[1.045] motion-safe:group-focus-visible:scale-[1.045]"
         />
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-heading text-card font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <h3 className="font-heading text-card-title font-semibold text-deep-navy group-hover:underline group-focus-visible:underline">
           {title}
         </h3>
         <p className="mt-1 text-xs font-medium uppercase tracking-wide text-brand-blue">
           {where}
         </p>
         <p className="mt-2 text-sm text-charcoal">{why}</p>
-        <p className="mt-1 text-sm text-charcoal">{what}</p>
+        <p className="mt-4 text-sm font-semibold text-brand-royal">{what}</p>
         {caption || credit ? (
-          <p className="mt-auto pt-3 text-xs text-charcoal">
+          <p className="mt-auto border-t border-border/60 pt-3 text-xs text-muted-foreground">
             {caption ? `${caption}. ` : ""}
             {credit ? `Photo: ${credit}` : ""}
           </p>

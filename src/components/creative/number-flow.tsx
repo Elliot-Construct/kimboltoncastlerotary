@@ -33,6 +33,7 @@ export function NumberFlow({
     if (reduced || started.current) return;
     const el = ref.current;
     if (!el) return;
+    let raf = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started.current) return;
@@ -43,19 +44,19 @@ export function NumberFlow({
           const p = Math.min(1, (t - t0) / duration);
           const eased = 1 - Math.pow(1 - p, 3);
           setDisplay(Math.round(value * eased));
-          if (p < 1) requestAnimationFrame(tick);
+          if (p < 1) raf = requestAnimationFrame(tick);
         };
-        requestAnimationFrame(tick);
+        raf = requestAnimationFrame(tick);
       },
       { threshold: 0.4 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [reduced, value, duration]);
 
   return (
     <span ref={ref} data-creative="number-flow" className={className}>
-      <span aria-hidden="true">{prefix}{display}{suffix}</span>
+      <span aria-hidden="true">{prefix}{reduced ? value : display}{suffix}</span>
       <span className="sr-only">{prefix}{value}{suffix}</span>
     </span>
   );

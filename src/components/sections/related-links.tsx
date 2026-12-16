@@ -21,15 +21,15 @@ export function RelatedLinks({
   return (
     <section
       aria-labelledby="related-heading"
-      className="mt-10 border-t border-border pt-6"
+      className="kcrc-related mt-10 rounded-2xl border border-border/70 bg-card p-5 sm:p-7"
     >
       <h2
         id="related-heading"
-        className="font-heading text-card font-semibold text-deep-navy"
+        className="font-heading text-card-title font-semibold text-deep-navy"
       >
         {title}
       </h2>
-      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
         {links.map((link) => (
           <li key={link.href}>
             {link.external ? (
@@ -37,14 +37,14 @@ export function RelatedLinks({
                 href={link.href}
                 rel="noopener noreferrer"
                 target="_blank"
-                className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="block rounded-lg bg-secondary/45 px-4 py-3 font-semibold text-brand-royal transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
               >
                 {link.label} ↗
               </a>
             ) : (
               <Link
                 href={link.href}
-                className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="block rounded-lg bg-secondary/45 px-4 py-3 font-semibold text-brand-royal transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
               >
                 {link.label}
               </Link>

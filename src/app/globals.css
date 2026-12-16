@@ -37,8 +37,8 @@
   --text-section: clamp(1.625rem, 1.39rem + 1.18vw, 2.5rem);
   --text-section--line-height: 1.15;
   --text-section--letter-spacing: -0.01em;
-  --text-card: clamp(1.125rem, 1.05rem + 0.39vw, 1.5rem);
-  --text-card--line-height: 1.25;
+  --text-card-title: clamp(1.125rem, 1.05rem + 0.39vw, 1.5rem);
+  --text-card-title--line-height: 1.25;
   --text-body: clamp(1rem, 0.97rem + 0.16vw, 1.125rem);
   --text-body--line-height: 1.6;
   --text-nav: clamp(0.875rem, 0.85rem + 0.13vw, 1rem);
@@ -197,6 +197,9 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+  html[data-scroll-behavior="smooth"] {
     scroll-behavior: smooth;
   }
   :focus-visible {
@@ -204,12 +207,13 @@
     outline-offset: var(--focus-offset);
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html[data-scroll-behavior="smooth"] {
       scroll-behavior: auto;
     }
     *,
     *::before,
     *::after {
+      animation-delay: 0ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -309,11 +313,14 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
 .kcrc-hero-enter-image {
   animation: kcrc-hero-image-in 900ms var(--motion-ease-out) both;
 }
 .kcrc-hero-enter-text {
   animation: kcrc-hero-text-in 600ms var(--motion-ease-out) both;
+}
+
 }
 
 /* Explicit bento composition (W6 brief §6.1): designed grid areas rather
@@ -354,3 +361,147 @@
 
 /* Editorial serif for selected major headings and quotations (W6 §4.2). */
 .font-editorial { font-family: var(--font-editorial); }
+
+/* Public-facing polish. Keep the civic brand and increase touch comfort,
+   depth and typographic hierarchy without altering the editorial CMS UI. */
+.kcrc-site {
+  --header-height: 5rem;
+  --radius: 0.875rem;
+  --image-radius: 1.125rem;
+  --image-shadow: 0 12px 30px -18px rgb(16 42 82 / 0.28);
+}
+.kcrc-header {
+  box-shadow: 0 6px 26px -20px rgb(16 42 82 / 0.4);
+}
+.kcrc-site [data-slot="button"][data-size="default"],
+.kcrc-site [data-slot="button"][data-size="lg"] {
+  min-height: 44px;
+  padding-inline: 1.2rem;
+  font-weight: 650;
+}
+.kcrc-site [data-slot="button"][data-size="lg"] {
+  min-height: 48px;
+  padding-inline: 1.4rem;
+}
+.kcrc-site [data-slot="button"] {
+  border-radius: 999px;
+  transition-property: background-color, color, box-shadow, border-color, transform;
+}
+.kcrc-site [data-slot="button"][data-variant="default"]:not(:disabled) {
+  box-shadow: 0 5px 12px -7px rgb(16 42 82 / 0.5);
+}
+.kcrc-site main :is(h1, h2) { text-wrap: balance; }
+.kcrc-page-header {
+  position: relative;
+  margin-inline: auto;
+  max-width: 84rem;
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(ellipse at 90% 0%, #e5edf9 0%, transparent 52%), linear-gradient(115deg, #fefdf9 5%, #f0f4fa 100%);
+}
+.kcrc-page-header h1 {
+  max-width: 23ch;
+  padding-top: 1.25rem;
+}
+.kcrc-page-header h1::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 3rem;
+  border-radius: 99px;
+  margin-bottom: 1.2rem;
+  background-color: var(--brand-gold);
+}
+.kcrc-interactive-card {
+  box-shadow: 0 6px 20px -16px rgb(16 42 82 / 0.28);
+  transition: box-shadow 240ms var(--motion-ease-out), border-color 240ms ease, transform 240ms var(--motion-ease-out);
+}
+.kcrc-interactive-card:focus-within {
+  border-color: var(--brand-azure);
+  box-shadow: 0 10px 26px -17px rgb(16 42 82 / 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kcrc-interactive-card:hover {
+    border-color: #bfd0e5;
+    box-shadow: 0 16px 34px -19px rgb(16 42 82 / 0.38);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kcrc-interactive-card:hover { transform: translateY(-4px); }
+    .kcrc-site [data-slot="button"]:not(:disabled):hover { transform: translateY(-1px); }
+  }
+}
+.kcrc-enquiry-form input:not([name="website"]),
+.kcrc-enquiry-form select,
+.kcrc-enquiry-form textarea {
+  min-height: 44px;
+  background: #fbfaf7;
+  border-color: #c6c6c2;
+  font-size: 1rem;
+}
+.kcrc-enquiry-form [aria-invalid="true"] { border-color: var(--destructive); }
+.kcrc-enquiry-form label { font-weight: 650; }
+.kcrc-footer {
+  background: radial-gradient(ellipse at 0% 0%, #244a83 0%, transparent 48%), var(--deep-navy);
+}
+.kcrc-footer a { text-underline-offset: 4px; }
+
+.kcrc-home-hero {
+  max-width: 84rem;
+  margin-inline: auto;
+  isolation: isolate;
+  min-height: clamp(30rem, 67vh, 43rem);
+}
+.kcrc-home-hero .kcrc-hero-photo { object-position: 50% 3%; }
+.kcrc-home-hero .kcrc-hero-overlay {
+  background: linear-gradient(0deg, #0d2449 0%, rgb(13 36 73 / 90%) 24%, rgb(13 36 73 / 48%) 56%, rgb(13 36 73 / 2%) 93%),
+              linear-gradient(90deg, rgb(13 36 73 / 36%), transparent 77%);
+}
+.kcrc-home-hero .kcrc-hero-content { min-height: inherit; }
+@media (min-width: 640px) {
+  .kcrc-page-header { border-radius: 1.5rem; margin: 1rem max(1rem, calc((100% - 84rem) / 2)) 0; }
+  .kcrc-home-hero { margin: 1rem max(1rem, calc((100% - 84rem) / 2)) 0; border-radius: 1.5rem; }
+}
+@media (max-width: 767px) {
+  .kcrc-home-hero { min-height: auto; }
+  .kcrc-home-hero .kcrc-hero-photo { height: clamp(13.5rem, 52vw, 22rem); object-position: 50% 8%; transform: none; }
+  .kcrc-home-hero .kcrc-hero-overlay { background: linear-gradient(180deg, transparent 0%, transparent 7rem, #0d2449 clamp(13.5rem, 52vw, 22rem), #0d2449 100%); }
+  .kcrc-home-hero .kcrc-hero-content { padding-top: clamp(11rem, 43vw, 18rem); }
+}
+.kcrc-impact-panel {
+  background: radial-gradient(ellipse at 12% 15%, #285699 0%, transparent 54%), #102a52;
+  border-radius: 1.5rem;
+  box-shadow: 0 22px 45px -30px rgb(16 42 82 / 0.65);
+}
+.kcrc-fayre-panel {
+  background: linear-gradient(120deg, #fffaf0, #f5ead1);
+  border-radius: 1.5rem;
+}
+.kcrc-home-news { background: linear-gradient(180deg, #eef2f8, #f7f5ef); }
+.kcrc-site .kcrc-section-accent::before {
+  display: block;
+  content: "";
+  height: 3px;
+  width: 2.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: 3px;
+  background: var(--brand-gold);
+}
+/* Progressive scroll-linked motion: content is fully visible without JS,
+   on unsupported browsers, and with reduced motion enabled. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .kcrc-home-reveal {
+      animation: kcrc-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 20%;
+    }
+  }
+}
+@media (min-width: 768px) {
+  .kcrc-home-hero .kcrc-hero-content { min-height: clamp(30rem, 67vh, 43rem); }
+}
+@media (max-width: 767px) {
+  .kcrc-home-hero .kcrc-hero-content { padding-bottom: 2rem; }
+}
+@media (min-width: 640px) {
+  .kcrc-site .kcrc-page-header { border: 1px solid var(--border); }
+}

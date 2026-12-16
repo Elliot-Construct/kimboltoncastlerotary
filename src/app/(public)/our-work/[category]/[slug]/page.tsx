@@ -150,7 +150,7 @@ export default async function ProjectPage({ params }: Props) {
             {sections.map((section, index) => (
               <section key={`section-${index}`} className="space-y-5">
                 {section.heading ? (
-                  <h2 className="font-heading text-card font-semibold text-deep-navy">
+                  <h2 className="font-heading text-card-title font-semibold text-deep-navy">
                     {section.heading}
                   </h2>
                 ) : null}
@@ -182,7 +182,7 @@ export default async function ProjectPage({ params }: Props) {
           >
             <h2
               id="participate-heading"
-              className="font-heading text-card font-semibold text-deep-navy"
+              className="font-heading text-card-title font-semibold text-deep-navy"
             >
               Get involved
             </h2>

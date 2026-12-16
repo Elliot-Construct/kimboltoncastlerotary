@@ -14,8 +14,8 @@ export default function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${openSans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="en" data-scroll-behavior="smooth" className={`${openSans.variable} h-full antialiased`}>
+      <body className="kcrc-site flex min-h-full flex-col">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -23,7 +23,7 @@ export default function PublicLayout({
           Skip to main content
         </a>
         <SiteHeader />
-        <main id="main" className="flex-1">
+        <main id="main" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <SiteFooter />

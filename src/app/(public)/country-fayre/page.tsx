@@ -1,3 +1,5 @@
+import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/sections/breadcrumbs";
 import { RelatedLinks } from "@/components/sections/related-links";
@@ -27,6 +29,9 @@ export default function CountryFayrePage() {
         lede="Eastern England&apos;s biggest classic car meeting and country fayre, held in the grounds of Kimbolton Castle."
       />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
+        <figure className="relative aspect-video overflow-hidden rounded-xl bg-muted">
+          <Image src="/images/rotary/country-fayre-classic-cars.jpg" alt="A visitor beside a classic Rolls-Royce at the Kimbolton Country Fayre" fill sizes="(max-width: 48rem) 100vw, 48rem" className="object-cover" />
+        </figure>
         <section aria-labelledby="purpose-heading">
           <h2 id="purpose-heading" className="font-heading text-section font-bold text-deep-navy">
             What it is
@@ -61,7 +66,7 @@ export default function CountryFayrePage() {
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href="/charitable-trust">About the Charitable Trust</a>
+            <Link href="/charitable-trust">About the Charitable Trust</Link>
           </Button>
         </div>
       <RelatedLinks

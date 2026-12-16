@@ -260,3 +260,10 @@ test.describe("Mobile navigation @mobile", () => {
     await expect(site.mobileNav).toBeHidden();
   });
 });
+
+test("unknown route has a friendly branded 404", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page has wandered off" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to homepage" })).toBeVisible();
+});

@@ -37,7 +37,9 @@ test.describe("Mobile @mobile", () => {
   test("@mobile menu opens and lists navigation", async ({ page }) => {
     const site = new SitePage(page);
     await site.goto("/");
+    const top = await page.locator("main").evaluate((el) => el.getBoundingClientRect().top);
     await site.openMobileMenu();
+    expect(await page.locator("main").evaluate((el) => el.getBoundingClientRect().top)).toBe(top);
     await expect(site.mobileNav).toBeVisible();
     await expect(
       site.mobileNav.getByRole("link", { name: "About Us" }),
@@ -47,5 +49,8 @@ test.describe("Mobile @mobile", () => {
     ).toBeVisible();
     // Toggle state is exposed for assistive tech.
     await expect(site.mobileMenuButton).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(site.mobileMenuButton).toBeFocused();
+    await expect(site.mobileNav).toBeHidden();
   });
 });

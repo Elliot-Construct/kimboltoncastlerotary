@@ -43,7 +43,7 @@ export function EnquiryForm({
   const errorEntries = Object.entries(state.errors ?? {});
 
   return (
-    <form action={formAction} className="max-w-xl space-y-4" noValidate>
+    <form action={formAction} className="kcrc-enquiry-form space-y-5 rounded-2xl border border-border/70 bg-card p-5 sm:p-7" noValidate>
       {state.status === "error" && (errorEntries.length > 0 || state.message) ? (
         <div
           role="alert"
@@ -110,7 +110,7 @@ export function EnquiryForm({
               name={field.name}
               required={field.required}
               aria-invalid={state.errors?.[field.name] ? true : undefined}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+              className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
             >
               {field.options?.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -123,6 +123,7 @@ export function EnquiryForm({
               id={fieldId(field.name)}
               name={field.name}
               type={field.type ?? "text"}
+              autoComplete={field.name === "name" ? "name" : field.type === "email" ? "email" : field.type === "tel" ? "tel" : undefined}
               required={field.required}
               aria-describedby={field.hint ? `${fieldId(field.name)}-hint` : undefined}
               aria-invalid={state.errors?.[field.name] ? true : undefined}
@@ -139,7 +140,7 @@ export function EnquiryForm({
 
       {notice ? <p className="text-xs text-muted-foreground">{notice}</p> : null}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Sending…" : submitLabel}
       </Button>
     </form>
