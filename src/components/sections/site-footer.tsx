@@ -41,7 +41,7 @@ const linkClass =
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-deep-navy text-ivory">
+    <footer className="kcrc-footer border-t-4 border-brand-gold bg-deep-navy text-ivory">
       {/* Desktop: compact four-column grid. */}
       <div className="kcrc-container hidden gap-10 py-12 lg:grid lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
@@ -50,7 +50,7 @@ export function SiteFooter() {
             alt=""
             width={139}
             height={48}
-            className="h-10 w-auto brightness-0 invert"
+            className="h-14 w-auto rounded-md bg-white p-2"
           />
           <p className="mt-4 max-w-xs text-sm text-ivory/80">{SITE_TAGLINE}</p>
           <p className="mt-3 max-w-xs text-sm text-ivory/70">
@@ -100,7 +100,7 @@ export function SiteFooter() {
           alt=""
           width={139}
           height={48}
-          className="h-9 w-auto brightness-0 invert"
+          className="h-12 w-auto rounded-md bg-white p-2"
         />
         <p className="mt-3 text-sm text-ivory/80">{SITE_TAGLINE}</p>
         <div className="mt-5 divide-y divide-ivory/15 border-y border-ivory/15">

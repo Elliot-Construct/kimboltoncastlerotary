@@ -39,14 +39,14 @@ export function SiteHeader() {
 
   const linkClass = (href: string) =>
     cn(
-      "py-2 text-nav font-medium text-charcoal transition-colors hover:text-brand-navy",
+      "rounded-full px-4 py-2.5 text-nav font-semibold text-charcoal transition-colors hover:bg-secondary/70 hover:text-brand-navy",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
       isActive(href) &&
-        "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]",
+        "bg-secondary/70 font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]",
     );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
+    <header className="kcrc-header sticky top-0 z-40 border-b border-border/70 bg-card/95 backdrop-blur-md">
       <div className="kcrc-container flex min-h-[var(--header-height)] items-center justify-between gap-4">
         <Link
           href="/"
@@ -64,7 +64,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-1">
             {PRIMARY_NAV.map(({ href, label }) => (
               <li key={href}>
                 <Link
@@ -82,7 +82,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <Button
             asChild
-            className="hidden rounded-full bg-brand-gold px-5 font-semibold text-deep-navy hover:bg-brand-gold/85 sm:inline-flex"
+            className="hidden min-h-11 rounded-full bg-brand-gold px-6 font-semibold text-deep-navy hover:bg-brand-gold/85 sm:inline-flex"
           >
             <Link href={CONTACT_CTA.href}>{CONTACT_CTA.label}</Link>
           </Button>
@@ -115,9 +115,9 @@ export function SiteHeader() {
                   href={href}
                   aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined}
                   className={cn(
-                    "block py-3 text-base",
+                    "block rounded-lg px-4 py-3 text-base",
                     isActive(href)
-                      ? "font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]"
+                      ? "bg-secondary/70 font-semibold text-brand-navy underline decoration-brand-gold decoration-2 underline-offset-[6px]"
                       : "text-charcoal hover:text-brand-navy",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue",
                   )}
@@ -130,7 +130,7 @@ export function SiteHeader() {
             <li className="py-3">
               <Link
                 href={CONTACT_CTA.href}
-                className="block text-base font-semibold text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="block rounded-xl bg-brand-gold px-4 py-3 text-base font-semibold text-deep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                 onClick={() => setOpen(false)}
               >
                 {CONTACT_CTA.label}

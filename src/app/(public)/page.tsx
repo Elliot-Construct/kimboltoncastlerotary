@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
-import { EventCard, ProjectCard } from "@/components/sections/cards";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
+import { EventCard, NewsCard, ProjectCard } from "@/components/sections/cards";
 import { PhotoTile } from "@/components/sections/photo-tile";
 import { ConditionalSection } from "@/components/sections/conditional-section";
 import { BentoGrid } from "@/components/creative/bento-grid";
@@ -17,7 +18,7 @@ import {
   getSiteSettings,
 } from "@/lib/content/access";
 import { NEWS, PROJECTS } from "@/lib/content/data";
-import { todayIso } from "@/lib/format";
+import { formatDate, todayIso } from "@/lib/format";
 
 // CMS-backed content: no static prerender; revalidate per request.
 export const revalidate = 0;
@@ -124,19 +125,10 @@ export default async function HomePage() {
         src={settings.heroImage.src}
         alt={settings.heroImage.alt}
         imageClassName="kcrc-hero-enter-image"
-        className="min-h-[var(--hero-min-height)] bg-deep-navy text-ivory"
-        overlay={
-          <>
-            {/* Full-width directional gradient: deep navy rising from the
-                bottom edge, fading out before the photographic subjects. */}
-            <div className="absolute inset-0 bg-gradient-to-t from-deep-navy/95 via-deep-navy/65 to-transparent" />
-            {/* Soft left wash so the headline column keeps AA contrast
-                without a rectangular panel edge. */}
-            <div className="absolute inset-0 bg-gradient-to-r from-deep-navy/55 via-transparent to-transparent" />
-          </>
-        }
+        className="kcrc-home-hero bg-[#0d2449] text-ivory"
+        overlay={<div className="kcrc-hero-overlay absolute inset-0" />}
       >
-        <div className="mx-auto flex min-h-[var(--hero-min-height)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:pb-16">
+        <div className="kcrc-hero-content kcrc-container flex flex-col justify-end pb-9 pt-24 sm:pb-12">
           <div className="max-w-3xl">
             <p
               className="kcrc-hero-enter-text text-xs font-semibold uppercase tracking-[0.22em] text-brand-gold sm:text-sm"
@@ -152,10 +144,10 @@ export default async function HomePage() {
             >
               Rooted in Kimbolton.
               <br />
-              Reaching beyond.
+              <span className="text-[#ffd77c]">Reaching beyond.</span>
             </h1>
             <p
-              className="kcrc-hero-enter-text mt-4 max-w-prose text-lg text-ivory/90"
+              className="kcrc-hero-enter-text mt-4 max-w-xl text-body text-ivory/95"
               style={{ animationDelay: "240ms" }}
             >
               Local people, working together to make a difference in our
@@ -170,7 +162,7 @@ export default async function HomePage() {
                 size="lg"
                 className="bg-brand-gold text-deep-navy hover:bg-[#e79c14] hover:text-deep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold"
               >
-                <Link href="/about/meetings">Come and meet us</Link>
+                <Link href="/about/meetings">Come and meet us <ArrowRight aria-hidden="true" /></Link>
               </Button>
               <Button
                 asChild
@@ -182,7 +174,7 @@ export default async function HomePage() {
               </Button>
             </div>
             <p
-              className="kcrc-hero-enter-text mt-5 text-xs text-ivory/70"
+              className="kcrc-hero-enter-text mt-5 text-xs text-ivory/80"
               style={{ animationDelay: "400ms" }}
             >
               {settings.heroImage.caption}. {settings.heroImage.credit}.
@@ -190,6 +182,20 @@ export default async function HomePage() {
           </div>
         </div>
       </HeroParallax>
+
+      {upcoming[0] ? (
+        <aside aria-label="Next club event" className="kcrc-container mt-5">
+          <Link href={`/whats-on/${upcoming[0].slug}`} className="kcrc-interactive-card group flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-royal"><CalendarDays aria-hidden="true" size={23} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-meta font-semibold text-brand-royal">Next event · {formatDate(upcoming[0].startsAt)}</p>
+              <p className="font-semibold text-deep-navy">{upcoming[0].title}</p>
+            </div>
+            <span className="flex max-w-xs items-center gap-2 text-sm text-charcoal sm:ml-auto"><MapPin className="size-4 shrink-0" aria-hidden="true" />{upcoming[0].venue}</span>
+            <ArrowRight className="ml-auto size-5 shrink-0 text-brand-blue motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
+        </aside>
+      ) : null}
 
       {/* 2. Editorial introduction — asymmetric two-column composition. */}
       <section
@@ -200,7 +206,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="intro-heading"
-              className="font-editorial text-section font-bold text-deep-navy"
+              className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
             >
               A Rotary club that stays close to home
             </h2>
@@ -213,7 +219,7 @@ export default async function HomePage() {
           </div>
           <aside
             aria-label="How the club works"
-            className="self-start rounded-xl border border-border bg-card p-6"
+            className="self-start rounded-2xl border border-border/70 bg-card p-6 shadow-sm"
           >
             <h3 className="font-heading text-card-title font-semibold text-deep-navy">
               How we work
@@ -242,11 +248,11 @@ export default async function HomePage() {
       {/* 3. Four areas of work — explicit-area bento (§6.1). */}
       <section
         aria-labelledby="areas-heading"
-        className="mx-auto max-w-6xl px-4 pb-12 sm:pb-16"
+        className="kcrc-home-reveal mx-auto max-w-6xl px-4 pb-12 sm:pb-16"
       >
         <h2
           id="areas-heading"
-          className="font-editorial text-section font-bold text-deep-navy"
+          className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
         >
           Our work in four areas
         </h2>
@@ -287,29 +293,29 @@ export default async function HomePage() {
           verified, dated figure (NumberFlow). */}
       <section
         aria-labelledby="impact-heading"
-        className="border-y border-border bg-card"
+        className="kcrc-container"
       >
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12">
+        <div className="kcrc-impact-panel grid gap-8 px-6 py-10 text-ivory sm:px-10 sm:py-14 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>
             <h2
               id="impact-heading"
-              className="font-editorial text-section font-bold text-deep-navy"
+              className="kcrc-section-accent font-editorial text-section font-bold text-ivory"
             >
               Charitable impact
             </h2>
-            <p className="mt-6 font-heading text-page-title font-bold text-brand-navy">
+            <p className="mt-5 font-heading font-bold leading-none tracking-tight text-[#ffd77c] [font-size:clamp(3.75rem,8vw,6.5rem)]">
               <NumberFlow
                 value={settings.impact.value}
                 prefix={settings.impact.prefix}
                 suffix={settings.impact.suffix}
               />{" "}
-              <span className="text-2xl font-semibold text-charcoal">
+              <span className="text-xl font-semibold text-ivory/85">
                 in {settings.impact.year}
               </span>
             </p>
           </div>
           <div>
-            <p className="max-w-prose text-charcoal">
+            <p className="max-w-prose text-ivory/95">
               {settings.impact.label.charAt(0).toUpperCase() +
                 settings.impact.label.slice(1)}{" "}
               ({settings.impact.source}). Verified, dated figures for club
@@ -319,7 +325,7 @@ export default async function HomePage() {
             <p className="mt-4">
               <Link
                 href="/our-work/impact"
-                className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                className="font-semibold text-[#ffd77c] underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold"
               >
                 See our impact →
               </Link>
@@ -339,7 +345,7 @@ export default async function HomePage() {
           >
             <h2
               id="featured-heading"
-              className="font-editorial text-section font-bold text-deep-navy"
+              className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
             >
               Featured projects
             </h2>
@@ -363,7 +369,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="featured-heading"
-              className="font-editorial text-section font-bold text-deep-navy"
+              className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
             >
               Featured projects
             </h2>
@@ -386,16 +392,16 @@ export default async function HomePage() {
           flagship event photograph. */}
       <section
         aria-labelledby="fayre-heading"
-        className="border-y border-border bg-accent/15"
+        className="kcrc-container"
       >
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12">
+        <div className="kcrc-fayre-panel grid gap-8 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-navy">
               Our charitable trust&apos;s flagship event
             </p>
             <h2
               id="fayre-heading"
-              className="mt-2 font-heading text-section font-bold text-deep-navy"
+              className="mt-2 font-editorial text-section font-bold text-deep-navy"
             >
               The Country Fayre
             </h2>
@@ -444,7 +450,7 @@ export default async function HomePage() {
       >
         <h2
           id="beyond-heading"
-          className="font-editorial text-section font-bold text-deep-navy"
+          className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
         >
           Rotary beyond Kimbolton
         </h2>
@@ -491,13 +497,13 @@ export default async function HomePage() {
       {/* 8. Upcoming events + latest club news */}
       <section
         aria-labelledby="events-heading"
-        className="border-t border-border bg-card"
+        className="kcrc-home-news border-t border-border"
       >
         <div className="mx-auto max-w-6xl px-4 py-12">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="events-heading"
-              className="font-editorial text-section font-bold text-deep-navy"
+              className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
             >
               What&apos;s on
             </h2>
@@ -509,7 +515,7 @@ export default async function HomePage() {
             </Link>
           </div>
           {upcoming.length > 0 ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
               {upcoming.slice(0, 3).map((event) => (
                 <EventCard key={event.slug} event={event} />
               ))}
@@ -531,21 +537,9 @@ export default async function HomePage() {
               <h3 className="mt-8 font-heading text-lg font-semibold text-deep-navy">
                 Latest club news
               </h3>
-              <ul className="mt-3 space-y-2 text-sm">
-                {clubNews.map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      href={`/news/${item.slug}`}
-                      className="font-medium text-brand-blue underline underline-offset-4 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
-                    >
-                      {item.title}
-                    </Link>{" "}
-                    <span className="text-muted-foreground">
-                      — {item.summary}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {clubNews.map((item) => <NewsCard key={item.slug} item={item} />)}
+              </div>
             </>
           ) : null}
         </div>
@@ -558,7 +552,7 @@ export default async function HomePage() {
       >
         <h2
           id="clublife-heading"
-          className="font-editorial text-section font-bold text-deep-navy"
+          className="kcrc-section-accent font-editorial text-section font-bold text-deep-navy"
         >
           Club life
         </h2>
@@ -572,13 +566,14 @@ export default async function HomePage() {
           slides={CLUB_LIFE_SLIDES.map((slide) => (
             <figure
               key={slide.src}
-              className="overflow-hidden rounded-xl border border-border bg-card"
+              className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={slide.src}
                 alt={slide.alt}
                 className="aspect-[16/9] w-full object-cover"
+                loading="lazy"
               />
               <figcaption className="p-3 text-xs text-muted-foreground">
                 {slide.caption}. Photo: KCRC archive.
@@ -597,7 +592,7 @@ export default async function HomePage() {
           <div>
             <h2
               id="join-heading"
-              className="font-heading text-section font-bold"
+              className="kcrc-section-accent font-editorial text-section font-bold"
             >
               Members and volunteers
             </h2>
@@ -608,7 +603,7 @@ export default async function HomePage() {
               welcome at our meetings.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button asChild>
+              <Button asChild className="bg-brand-gold text-deep-navy hover:bg-[#ffd77c]">
                 <Link href="/get-involved">Get involved</Link>
               </Button>
               <Button

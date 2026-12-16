@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight, CalendarDays, HeartHandshake } from "lucide-react";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/sections/breadcrumbs";
 import { RelatedLinks } from "@/components/sections/related-links";
@@ -26,30 +28,25 @@ export default function ContactPage() {
         title="Contact us"
         lede="Questions, visit requests, or just curiosity — this is the easiest way to reach us."
       />
-      <div className="mx-auto max-w-3xl space-y-10 px-4 py-12">
-        <section aria-labelledby="routes-heading">
-          <h2 id="routes-heading" className="font-heading text-section font-bold text-deep-navy">
-            Other routes
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-charcoal">
-            <li>
-              Want to come to a meeting? See{" "}
-              <a href="/about/meetings" className="font-medium text-brand-blue hover:underline">
-                Meetings and visits
-              </a>
-              .
-            </li>
-            <li>
-              Community organisation seeking support? Use{" "}
-              <a href="/get-involved/request-support" className="font-medium text-brand-blue hover:underline">
-                Request support
-              </a>
-              .
-            </li>
-          </ul>
-        </section>
+      <div className="kcrc-container py-10 sm:py-14">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+          <section aria-labelledby="routes-heading" className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="routes-heading" className="font-editorial text-section font-bold text-deep-navy">Other ways to get in touch</h2>
+            <div className="mt-5 grid gap-3">
+              <Link href="/about/meetings" className="kcrc-interactive-card flex items-center gap-3 rounded-2xl border bg-card p-4">
+                <CalendarDays className="size-6 shrink-0 text-brand-royal" aria-hidden="true" />
+                <div className="flex-1"><p className="font-semibold text-deep-navy">Meetings and visits</p><p className="mt-1 text-sm text-charcoal">Come along to a Thursday meeting.</p></div>
+                <ArrowRight className="size-4 shrink-0 text-brand-royal" aria-hidden="true" />
+              </Link>
+              <Link href="/get-involved/request-support" className="kcrc-interactive-card flex items-center gap-3 rounded-2xl border bg-card p-4">
+                <HeartHandshake className="size-6 shrink-0 text-brand-royal" aria-hidden="true" />
+                <div className="flex-1"><p className="font-semibold text-deep-navy">Request support</p><p className="mt-1 text-sm text-charcoal">For community organisations seeking help.</p></div>
+                <ArrowRight className="size-4 shrink-0 text-brand-royal" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
         <section aria-labelledby="form-heading">
-          <h2 id="form-heading" className="font-heading text-section font-bold text-deep-navy">
+          <h2 id="form-heading" className="font-editorial text-section font-bold text-deep-navy">
             Send a message
           </h2>
           <div className="mt-4">
@@ -66,6 +63,7 @@ export default function ContactPage() {
             />
           </div>
         </section>
+        </div>
       <RelatedLinks
         title="More to explore"
         links={[

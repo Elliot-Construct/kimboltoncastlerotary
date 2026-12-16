@@ -68,7 +68,7 @@ export function HeroParallax({
         <img
           src={src}
           alt={alt}
-          className="h-full w-full object-cover md:object-[50%_18%] motion-safe:transform-[translateY(var(--hero-offset,0px))_scale(1.1)]"
+          className="kcrc-hero-photo h-full w-full object-cover md:object-[50%_18%] motion-safe:transform-[translateY(var(--hero-offset,0px))_scale(1.1)]"
           fetchPriority="high"
         />
       </div>
